@@ -1,11 +1,25 @@
 {
-  "name": "Samskara Munich - Newcomer Guide",
+  "name": "Samskara Germany Munich",
   "short_name": "Samskara",
   "id": "./index.html",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fcf9f5",
-  "theme_color": "#67283f",
-  "description": "Welcome guide and community directory for life in Munich"
+  "background_color": "#f7f8f6",
+  "theme_color": "#8e171b",
+  "description": "Community and Munich newcomer guide",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }
