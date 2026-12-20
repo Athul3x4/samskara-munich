@@ -1,0 +1,11 @@
+{
+  "name": "Samskara Munich - Newcomer Guide",
+  "short_name": "Samskara",
+  "id": "./index.html",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fcf9f5",
+  "theme_color": "#67283f",
+  "description": "Welcome guide and community directory for life in Munich"
+}
