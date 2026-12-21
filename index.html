@@ -302,7 +302,7 @@ footer .copy{opacity:.7;font-size:.8rem}
 .carousel .next{right:8px}.carousel .next svg{transform:rotate(-90deg)}
 @media (hover:none){.carousel .nav{display:none}}
 .carousel .count{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px}
-.lightbox{position:fixed;inset:0;z-index:60;background:rgba(10,10,10,.94);display:flex;align-items:center}
+.lightbox{position:fixed;inset:0;z-index:60;background:#0b0b0b;display:flex;align-items:center}
 .lightbox[hidden]{display:none}
 .lightbox .carousel{width:100%}
 .lightbox .track{border-radius:0}
@@ -556,7 +556,7 @@ document.addEventListener('scroll',e=>{
   const c=tr.parentNode.querySelector('.count');if(c)c.textContent=(trackIndex(tr)+1)+' / '+tr.children.length;
 },true);
 function openLightbox(imgs,i){
-  const lb=$('lightbox');lb.innerHTML='<button type="button" class="lbclose" aria-label="'+esc(ui[lang].close)+'">'+icon('x')+'</button>'+carousel(imgs,'');
+  const lb=$('lightbox');lb.innerHTML='<button type="button" class="lbclose" aria-label="'+esc(ui[lang].closePhoto)+'">'+icon('x')+'</button>'+carousel(imgs,ui[lang].photos);
   lb.hidden=false;document.body.style.overflow='hidden';
   const tr=lb.querySelector('.track');requestAnimationFrame(()=>{tr.scrollLeft=i*(tr.clientWidth+10);tr.focus()});
 }
