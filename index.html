@@ -97,6 +97,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 
 /* Page basics */
 .page{padding:28px 0 48px}
+#home.page{padding-top:0}
 .page-head{margin:4px 0 20px}
 h1{font-size:clamp(1.6rem,4.5vw,2.1rem);line-height:1.2;letter-spacing:-.02em;margin:0 0 8px}
 h2{font-size:1.1rem;margin:0}
@@ -308,6 +309,19 @@ footer .copy{opacity:.7;font-size:.8rem}
 .lightbox .nav{display:grid}
 .lightbox .count{bottom:-34px;right:50%;transform:translateX(50%)}
 .lbclose{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:2;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;display:grid;place-items:center;cursor:pointer}
+.homegal{position:relative;height:clamp(190px,42vw,340px);margin-bottom:-78px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(to bottom,#000 45%,transparent 100%);mask-image:linear-gradient(to bottom,#000 45%,transparent 100%)}
+@media (min-width:961px){.homegal{
+  -webkit-mask-image:linear-gradient(to bottom,#000 45%,transparent 100%),linear-gradient(to right,transparent 0,#000 18%,#000 82%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to bottom,#000 45%,transparent 100%),linear-gradient(to right,transparent 0,#000 18%,#000 82%,transparent 100%);
+  mask-composite:intersect}}
+.homegal span{position:absolute;inset:0;background:center/cover no-repeat var(--surface-2);opacity:0;transition:opacity 1.6s ease;transform:scale(1.04)}
+.homegal span.on{opacity:1;animation:kenburns 7s ease-out forwards}
+.homegal::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 12%,transparent),color-mix(in srgb,var(--bg) 25%,transparent))}
+@keyframes kenburns{from{transform:scale(1.04)}to{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.homegal span.on{animation:none}.homegal span{transition:none}}
+#home .hero{z-index:1}
 footer{padding:24px 0 32px;color:#dfe9e4;background:var(--green);font-size:.85rem;margin-top:8px}
 footer::before{content:"";display:block;height:3px;margin-top:-24px;margin-bottom:21px;background:linear-gradient(90deg,var(--brand) 0 33%,var(--gold) 33% 66%,var(--green) 66%)}
 @media (max-width:720px){footer{padding-bottom:calc(32px + var(--bottombar) + env(safe-area-inset-bottom))}}
@@ -370,6 +384,7 @@ footer::before{content:"";display:block;height:3px;margin-top:-24px;margin-botto
 
 <!-- HOME -->
 <section class="page" id="home">
+  <div class="homegal" id="homeGal" aria-hidden="true"></div>
   <div class="wrap">
     <div class="hero">
       <div class="hero-bg" id="heroBg" aria-hidden="true"><img src="logo-mark.svg" alt=""></div>
@@ -564,6 +579,30 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight'||e.key==='ArrowLeft')trackStep(lb.querySelector('.track'),e.key==='ArrowRight'?1:-1);
 });
 function renderHeroBg(){}
+/* Home photo gallery: every club and event photo, changing every few seconds */
+let galTimer=null,galIdx=0;
+function renderHomeGal(){
+  const g=$('homeGal');if(!g||g.dataset.done)return;
+  const pics=[];
+  Object.values(clubMedia).forEach(m=>(m.images||[]).forEach(u=>pics.push(u)));
+  events.forEach(e=>e.img&&pics.push(e.img));
+  const list=[...new Set(pics)];
+  if(!list.length){g.hidden=true;return}
+  // start with a random photo so returning visitors see variety
+  galIdx=Math.floor(Math.random()*list.length);
+  g.innerHTML=list.map((u,i)=>'<span'+(i===galIdx?' class="on"':'')+' data-src="'+esc(u)+'"></span>').join('');
+  const load=i=>{const sp=g.children[i];if(sp&&!sp.style.backgroundImage)sp.style.backgroundImage="url('"+sp.dataset.src+"')"};
+  load(galIdx);load((galIdx+1)%list.length);
+  g.dataset.done='1';
+  clearInterval(galTimer);
+  galTimer=setInterval(()=>{
+    if(document.hidden||$('home').hidden)return;
+    const n=g.children.length;if(n<2)return;
+    g.children[galIdx].classList.remove('on');
+    galIdx=(galIdx+1)%n;load(galIdx);load((galIdx+1)%n);
+    g.children[galIdx].classList.add('on');
+  },5000);
+}
 function fmtDate(iso,opt){return new Date(iso+'T12:00:00').toLocaleDateString(lang==='ml'?'ml-IN':'en-GB',opt)}
 function eventCard(ev){
   const d=new Date(ev.start+'T12:00:00');
@@ -691,6 +730,7 @@ function render(){
   $('fAbout').textContent=t.pages.about[0];$('fContact').textContent=t.contact.title;$('fImp').textContent=t.contact.impressum;
   renderMenu();
   renderHeroBg();
+  renderHomeGal();
   if(EXTRA[current()])renderExtra(current());
   updateThemeBtn();
   renderDirectory();
