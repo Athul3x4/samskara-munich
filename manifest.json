@@ -1,11 +1,11 @@
 {
-  "name": "Samskara Germany Munich",
+  "name": "Samskara Germany e.V.",
   "short_name": "Samskara",
   "id": "./index.html",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f7f8f6",
+  "background_color": "#fafaf9",
   "theme_color": "#8f181c",
   "icons": [
     {
