@@ -318,7 +318,11 @@ footer .copy{opacity:.7;font-size:.8rem}
 @keyframes kenburns{from{transform:scale(1.04)}to{transform:scale(1.12)}}
 @media (prefers-reduced-motion:reduce){.homegal span.on{animation:none}.homegal span{transition:none}}
 #home .hero{z-index:1}
-.clubgal{height:clamp(200px,48vw,360px);margin-bottom:-96px}
+.clubgal{height:clamp(220px,52vw,380px);margin-bottom:-84px;
+  -webkit-mask-image:linear-gradient(to bottom,#000 30%,rgba(0,0,0,.35) 68%,transparent 100%);mask-image:linear-gradient(to bottom,#000 30%,rgba(0,0,0,.35) 68%,transparent 100%)}
+@media (min-width:961px){.clubgal{
+  -webkit-mask-image:linear-gradient(to bottom,#000 30%,rgba(0,0,0,.35) 68%,transparent 100%),linear-gradient(to right,transparent 0,#000 18%,#000 82%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 30%,rgba(0,0,0,.35) 68%,transparent 100%),linear-gradient(to right,transparent 0,#000 18%,#000 82%,transparent 100%)}}
 #extra.with-gal .xhead{position:relative;z-index:1;margin-bottom:22px}
 #extra.with-gal .xhead h1{text-shadow:0 1px 12px var(--bg),0 0 2px var(--bg)}
 #extra.with-gal .xhead .big{box-shadow:0 4px 14px rgba(0,0,0,.12)}
