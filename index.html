@@ -232,6 +232,23 @@ details li::before{content:"";position:absolute;left:-20px;top:21px;width:6px;he
 .clubgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}
 .clubgrid a{display:flex;gap:12px;align-items:center;padding:14px 16px;text-decoration:none;color:var(--text);font-weight:600}
 @media (max-width:480px){#themeBtn{display:none}}
+.evlist{display:grid;gap:12px}
+.ev{display:flex;gap:16px;padding:16px 18px;align-items:flex-start}
+.evdate{width:62px;flex:none;border-radius:14px;padding:8px 0;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.evdate b{font-size:1.5rem}
+.evdate span{font-size:.8rem;font-weight:700;text-transform:uppercase}
+.evdate small{font-size:.7rem;opacity:.8;margin-top:2px}
+.evbody{min-width:0}
+.evbody h3{margin:0 0 4px;font-size:1.05rem;line-height:1.3}
+.evbody p{margin:0 0 8px;font-size:.95rem}
+.evbody .evmeta{color:var(--green-text);font-weight:600;font-size:.85rem}
+.evbody a{font-weight:600;font-size:.9rem;text-decoration:none}
+.evlist.past .evdate{filter:saturate(.4);opacity:.85}
+.ticks{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.ticks li{position:relative;padding-left:22px}
+.ticks li::before{content:"";position:absolute;left:4px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.xlinks{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px!important}
+.xlinks a{font-weight:600;text-decoration:none}
 footer{padding:24px 0 32px;color:#dfe9e4;background:var(--green);font-size:.85rem;margin-top:8px}
 footer::before{content:"";display:block;height:3px;margin-top:-24px;margin-bottom:21px;background:linear-gradient(90deg,var(--brand) 0 33%,var(--gold) 33% 66%,var(--green) 66%)}
 @media (max-width:720px){footer{padding-bottom:calc(32px + var(--bottombar) + env(safe-area-inset-bottom))}}
@@ -390,7 +407,7 @@ footer::before{content:"";display:block;height:3px;margin-top:-24px;margin-botto
 </nav>
 
 <script>
-let lang='en',ui={},data=[],guide=[],cats={},cat='all';
+let lang='en',ui={},data=[],guide=[],cats={},cat='all',events=[];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const L=(en,ml)=>lang==='ml'?ml:en;
@@ -420,6 +437,7 @@ async function load(){
   const urls=['en.json','ml.json','guide.json','directory.json','categories.json'];
   const all=await Promise.all(urls.map(u=>fetch('./'+u).then(r=>{if(!r.ok)throw Error(u);return r.json()})));
   ui={en:all[0],ml:all[1]};guide=all[2];data=all[3];cats=all[4];
+  events=await fetch('./events.json').then(r=>r.ok?r.json():[]).catch(()=>[]);
   try{lang=localStorage.getItem('samskara-language')==='ml'?'ml':'en'}catch{}
   render();route();
 }
@@ -428,8 +446,11 @@ async function load(){
 const EXTRA={
   'events':{ico:'📅',tint:'t-gold'},
   'club-book':{ico:'📚',tint:'t-green',club:1},
-  'club-vlog':{ico:'🎥',tint:'t-red',club:1},
-  'club-movie':{ico:'🎬',tint:'t-gold',club:1},
+  'club-music':{ico:'🎵',tint:'t-red',club:1},
+  'club-photo':{ico:'📷',tint:'t-gold',club:1},
+  'club-chenda':{ico:'🥁',tint:'t-green',club:1},
+  'club-movie':{ico:'🎬',tint:'t-red',club:1},
+  'club-vlog':{ico:'🎥',tint:'t-gold',club:1},
   'club-discussion':{ico:'💬',tint:'t-green',club:1},
   'about':{ico:'🤝',tint:'t-red'},
   'login':{ico:'🔐',tint:'t-green'}
@@ -447,14 +468,36 @@ function route(){
   window.scrollTo(0,0);
 }
 
+const T=v=>v&&typeof v==='object'?v[lang]:v;
+function fmtDate(iso,opt){return new Date(iso+'T12:00:00').toLocaleDateString(lang==='ml'?'ml-IN':'en-GB',opt)}
+function eventCard(ev){
+  const d=new Date(ev.start+'T12:00:00');
+  const when=ev.end?fmtDate(ev.start,{day:'numeric',month:'short'})+' – '+fmtDate(ev.end,{day:'numeric',month:'short',year:'numeric'}):fmtDate(ev.start,{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+  const meta=[when,T(ev.time),T(ev.place)].filter(Boolean).map(esc).join(' · ');
+  return '<article class="card ev"><div class="evdate t-gold"><b>'+d.getDate()+'</b><span>'+esc(fmtDate(ev.start,{month:'short'}))+'</span><small>'+d.getFullYear()+'</small></div>'+
+    '<div class="evbody"><h3>'+esc(T(ev.title))+'</h3><p class="evmeta">'+meta+'</p><p>'+esc(T(ev.text))+'</p>'+
+    (ev.url?'<a href="'+esc(ev.url)+'" target="_blank" rel="noopener">'+esc(ui[lang].details)+' ↗</a>':'')+'</div></article>';
+}
 function renderExtra(id){
-  const t=ui[lang],e=EXTRA[id],[title,text,extra]=t.pages[id];
-  const head='<div class="xhead"><span class="big '+e.tint+'" aria-hidden="true">'+e.ico+'</span><div><h1>'+esc(title)+'</h1><span class="pill t-gold">'+esc(t.comingSoon)+'</span></div></div>';
+  const t=ui[lang],e=EXTRA[id],[title,text,extra]=t.pages[id],info=(t.clubInfo||{})[id];
+  const soon=(e.club&&!info)||id==='about'||id==='login';
+  const head='<div class="xhead"><span class="big '+e.tint+'" aria-hidden="true">'+e.ico+'</span><div><h1>'+esc(title)+'</h1>'+(soon?'<span class="pill t-gold">'+esc(t.comingSoon)+'</span>':'')+'</div></div>';
   let body='';
   if(id==='events'){
-    body='<p class="lead" style="margin-bottom:16px">'+esc(text)+'</p><div class="card xempty"><div class="big">🗓️</div>'+esc(extra)+'</div>';
+    const today=new Date().toISOString().slice(0,10);
+    const up=events.filter(v=>(v.end||v.start)>=today).sort((a,b)=>a.start.localeCompare(b.start));
+    const past=events.filter(v=>(v.end||v.start)<today).sort((a,b)=>b.start.localeCompare(a.start));
+    body='<p class="lead" style="margin-bottom:8px">'+esc(text)+'</p>'+
+      '<p class="label">'+esc(t.upcoming)+'</p>'+(up.length?'<div class="evlist">'+up.map(eventCard).join('')+'</div>':'<div class="card xempty"><div class="big">🗓️</div>'+esc(extra)+'</div>')+
+      (past.length?'<p class="label">'+esc(t.pastEvents)+'</p><div class="evlist past">'+past.map(eventCard).join('')+'</div>':'');
   }else if(e.club){
-    body='<div class="card xcard"><p>'+esc(text)+'</p><p style="color:var(--muted)">'+esc(t.clubSoon)+'</p></div>'+
+    const sessions=events.filter(v=>v.club===id);
+    body='<div class="card xcard"><p>'+esc(text)+'</p>'+
+      (info?'<p class="label" style="margin:18px 0 8px">'+esc(t.whatWeDo)+'</p><ul class="ticks">'+info.bullets.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul>'+
+        (info.phone?'<p style="margin-top:14px">'+esc(t.enquiries)+': <a class="tel" href="tel:'+info.phone.replace(/[^\d+]/g,'')+'">'+esc(info.phone)+'</a></p>':'')+
+        '<p class="xlinks"><a href="'+esc(info.url)+'" target="_blank" rel="noopener">'+esc(t.moreOnSite)+' ↗</a><a href="https://samskara-germany.de/contact-us/" target="_blank" rel="noopener">'+esc(t.contactUs)+' ↗</a></p>'
+       :'<p style="color:var(--muted)">'+esc(t.clubSoon)+'</p>')+'</div>'+
+      (sessions.length?'<p class="label">'+esc(t.pastSession)+'</p><div class="evlist past">'+sessions.map(eventCard).join('')+'</div>':'')+
       '<p class="label">'+esc(t.otherClubs)+'</p><div class="clubgrid">'+CLUBS.filter(k=>k!==id).map(k=>'<a class="card" href="#'+k+'"><span class="dico '+EXTRA[k].tint+'">'+EXTRA[k].ico+'</span>'+esc(t.pages[k][0])+'</a>').join('')+'</div>';
   }else if(id==='about'){
     body='<div class="card xcard"><p>'+esc(text)+'</p><p style="color:var(--muted)">'+esc(extra)+'</p><p><a href="https://samskara-germany.de/" target="_blank" rel="noopener" style="font-weight:600">'+esc(t.visit)+' ↗</a></p></div>';
