@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <script>try{if(localStorage.getItem('samskara-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
-<meta name="description" content="Samskara Germany bilingual Munich guide">
+<meta name="description" content="Samskara Germany e.V. – bilingual community guide">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="samskara_site_t_logo-100x100.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Samskara">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="format-detection" content="telephone=no">
-<title>Samskara Germany · Munich</title>
+<title>Samskara Germany e.V.</title>
 <style>
 :root{
   --brand:#8f181c;--brand-hover:#741216;--brand-soft:#fbeeee;--brand-text:#8f181c;
@@ -57,6 +57,11 @@ a,button,summary,label{-webkit-tap-highlight-color:transparent}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);margin-right:auto;min-width:0}
 .brand img{width:34px;height:34px}
 .brand b{font-size:1.05rem;letter-spacing:-.01em;line-height:1.1;display:block}
+.brand span{min-width:0}
+.w-narrow{display:none}
+@media (max-width:360px){.w-wide{display:none}.w-narrow{display:inline}}
+.brand b,.brand small{white-space:nowrap}
+@media (max-width:380px){.brand b{font-size:.95rem}.brand img{width:30px;height:30px}.top .wrap{gap:10px}}
 .brand small{display:block;font-size:.75rem;color:var(--muted);line-height:1.2}
 .tabs{display:flex;gap:4px}
 .tabs a{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:600;font-size:.95rem}
@@ -206,9 +211,9 @@ footer{padding:24px 0 32px;color:var(--muted);font-size:.85rem;border-top:1px so
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#home" aria-label="Samskara Germany – Munich">
+    <a class="brand" href="#home" aria-label="Samskara Germany e.V.">
       <img src="samskara_site_t_logo-100x100.png" alt="" width="34" height="34">
-      <span><b>Samskara</b><small>Germany · Munich</small></span>
+      <span><b>Samskara<span class="w-wide"> Germany</span></b><small><span class="w-narrow">Germany </span>e.V.</small></span>
     </a>
     <nav class="tabs" aria-label="Main">
       <a href="#home" data-tab="home"><svg class="i"><use href="#i-home"/></svg><span></span></a>
@@ -457,7 +462,7 @@ $('notify').addEventListener('click',async()=>{
 });
 $('test').addEventListener('click',async()=>{
   try{const reg=await sw;if(!reg||Notification.permission!=='granted')throw Error();
-    await reg.showNotification('Samskara Germany',{body:ui[lang].homeTitle,icon:'icon-192.png'});
+    await reg.showNotification('Samskara Germany e.V.',{body:ui[lang].homeTitle,icon:'icon-192.png'});
     $('status').textContent=L('Test notification sent.','പരീക്ഷണ അറിയിപ്പ് അയച്ചു.')}
   catch{$('status').textContent=L('Enable notifications first.','ആദ്യം അനുമതി നൽകുക.')}
 });
