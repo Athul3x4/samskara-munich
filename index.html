@@ -276,12 +276,9 @@ footer p{margin:0 0 6px}
 footer .copy{opacity:.7;font-size:.8rem}
 .hero>*:not(.hero-bg){position:relative;z-index:1}
 .hero-bg{position:absolute;inset:0;z-index:0;pointer-events:none}
-.hero-bg span{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;animation:herofade calc(var(--n,1)*6s) infinite}
-.hero-bg span:only-child{animation:none;opacity:.2}
-.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,var(--surface) 25%,color-mix(in srgb,var(--surface) 55%,transparent) 70%,transparent)}
-@keyframes herofade{0%{opacity:0}8%{opacity:.22}30%{opacity:.22}40%{opacity:0}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.hero-bg span{animation:none}.hero-bg span:first-child{opacity:.2}}
-[data-theme="dark"] .hero-bg span{filter:brightness(.8)}
+.hero-bg img{position:absolute;right:-6%;top:50%;transform:translateY(-50%);height:135%;max-height:340px;width:auto;opacity:.13}
+@media (max-width:520px){.hero-bg img{right:-10%;top:auto;bottom:-12%;transform:none;height:78%;opacity:.12}}
+[data-theme="dark"] .hero-bg img{opacity:.18}
 .photobanner{position:relative;overflow:hidden;isolation:isolate;border-radius:20px;margin:0 0 16px;padding:72px 18px 18px;background:var(--surface-2)}
 .photobanner::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--img) center/cover no-repeat;opacity:.38}
 .photobanner::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--bg) 70%,transparent) 55%,var(--bg) 100%)}
@@ -375,7 +372,7 @@ footer::before{content:"";display:block;height:3px;margin-top:-24px;margin-botto
 <section class="page" id="home">
   <div class="wrap">
     <div class="hero">
-      <div class="hero-bg" id="heroBg" aria-hidden="true"></div>
+      <div class="hero-bg" id="heroBg" aria-hidden="true"><img src="logo-mark.svg" alt=""></div>
       <div class="accent"></div>
       <h1 id="homeTitle"></h1>
       <p class="tagline" id="tagline"></p>
@@ -566,11 +563,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape')closeLightbox();
   if(e.key==='ArrowRight'||e.key==='ArrowLeft')trackStep(lb.querySelector('.track'),e.key==='ArrowRight'?1:-1);
 });
-function renderHeroBg(){
-  const pics=[...new Set([coverOf('club-music'),coverOf('club-chenda'),coverOf('club-photo'),coverOf('club-book')].filter(Boolean))];
-  $('heroBg').innerHTML=pics.map((u,i)=>'<span style="background-image:url(\''+esc(u)+'\');animation-delay:'+(i*6)+'s"></span>').join('');
-  $('heroBg').style.setProperty('--n',pics.length);
-}
+function renderHeroBg(){}
 function fmtDate(iso,opt){return new Date(iso+'T12:00:00').toLocaleDateString(lang==='ml'?'ml-IN':'en-GB',opt)}
 function eventCard(ev){
   const d=new Date(ev.start+'T12:00:00');
