@@ -97,7 +97,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 
 /* Page basics */
 .page{padding:28px 0 48px}
-#home.page{padding-top:0}
+#home.page,#extra.with-gal{padding-top:0}
 .page-head{margin:4px 0 20px}
 h1{font-size:clamp(1.6rem,4.5vw,2.1rem);line-height:1.2;letter-spacing:-.02em;margin:0 0 8px}
 h2{font-size:1.1rem;margin:0}
@@ -280,10 +280,6 @@ footer .copy{opacity:.7;font-size:.8rem}
 .hero-bg img{position:absolute;right:-6%;top:50%;transform:translateY(-50%);height:135%;max-height:340px;width:auto;opacity:.13}
 @media (max-width:520px){.hero-bg img{right:-10%;top:auto;bottom:-12%;transform:none;height:78%;opacity:.12}}
 [data-theme="dark"] .hero-bg img{opacity:.18}
-.photobanner{position:relative;overflow:hidden;isolation:isolate;border-radius:20px;margin:0 0 16px;padding:72px 18px 18px;background:var(--surface-2)}
-.photobanner::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--img) center/cover no-repeat;opacity:.38}
-.photobanner::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--bg) 70%,transparent) 55%,var(--bg) 100%)}
-.photobanner .xhead{margin:0}
 .photocard{position:relative;overflow:hidden;isolation:isolate}
 .photocard::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--img) center/cover no-repeat;opacity:.2}
 .photocard::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--surface) 35%,color-mix(in srgb,var(--surface) 40%,transparent))}
@@ -322,6 +318,10 @@ footer .copy{opacity:.7;font-size:.8rem}
 @keyframes kenburns{from{transform:scale(1.04)}to{transform:scale(1.12)}}
 @media (prefers-reduced-motion:reduce){.homegal span.on{animation:none}.homegal span{transition:none}}
 #home .hero{z-index:1}
+.clubgal{height:clamp(200px,48vw,360px);margin-bottom:-96px}
+#extra.with-gal .xhead{position:relative;z-index:1;margin-bottom:22px}
+#extra.with-gal .xhead h1{text-shadow:0 1px 12px var(--bg),0 0 2px var(--bg)}
+#extra.with-gal .xhead .big{box-shadow:0 4px 14px rgba(0,0,0,.12)}
 footer{padding:24px 0 32px;color:#dfe9e4;background:var(--green);font-size:.85rem;margin-top:8px}
 footer::before{content:"";display:block;height:3px;margin-top:-24px;margin-bottom:21px;background:linear-gradient(90deg,var(--brand) 0 33%,var(--gold) 33% 66%,var(--green) 66%)}
 @media (max-width:720px){footer{padding-bottom:calc(32px + var(--bottombar) + env(safe-area-inset-bottom))}}
@@ -470,6 +470,7 @@ footer::before{content:"";display:block;height:3px;margin-top:-24px;margin-botto
 
 <!-- EVENTS, CLUBS, ABOUT, LOGIN -->
 <section class="page" id="extra" hidden>
+  <div class="homegal clubgal" id="extraGal" aria-hidden="true" hidden></div>
   <div class="wrap" id="extraContent"></div>
 </section>
 
@@ -580,29 +581,35 @@ document.addEventListener('keydown',e=>{
 });
 function renderHeroBg(){}
 /* Home photo gallery: every club and event photo, changing every few seconds */
-let galTimer=null,galIdx=0;
+function fillGal(g,list,random){
+  if(!list.length){g.hidden=true;g.innerHTML='';g.dataset.key='';return}
+  const key=list.join('|');if(g.dataset.key===key&&!g.hidden)return;
+  g.hidden=false;g.dataset.key=key;
+  const start=random?Math.floor(Math.random()*list.length):0;
+  g.dataset.idx=start;
+  g.innerHTML=list.map((u,i)=>'<span'+(i===start?' class="on"':'')+' data-src="'+esc(u)+'"></span>').join('');
+  galLoad(g,start);galLoad(g,(start+1)%list.length);
+}
+function galLoad(g,i){const sp=g.children[i];if(sp&&!sp.style.backgroundImage)sp.style.backgroundImage="url('"+sp.dataset.src+"')"}
+/* one timer advances whichever gallery is on screen */
+setInterval(()=>{
+  if(document.hidden)return;
+  document.querySelectorAll('.homegal:not([hidden])').forEach(g=>{
+    if(!g.offsetParent)return;
+    const n=g.children.length;if(n<2)return;
+    let i=+g.dataset.idx||0;
+    g.children[i].classList.remove('on');
+    i=(i+1)%n;g.dataset.idx=i;galLoad(g,i);galLoad(g,(i+1)%n);
+    g.children[i].classList.add('on');
+  });
+},5000);
 function renderHomeGal(){
-  const g=$('homeGal');if(!g||g.dataset.done)return;
   const pics=[];
   Object.values(clubMedia).forEach(m=>(m.images||[]).forEach(u=>pics.push(u)));
   events.forEach(e=>e.img&&pics.push(e.img));
-  const list=[...new Set(pics)];
-  if(!list.length){g.hidden=true;return}
-  // start with a random photo so returning visitors see variety
-  galIdx=Math.floor(Math.random()*list.length);
-  g.innerHTML=list.map((u,i)=>'<span'+(i===galIdx?' class="on"':'')+' data-src="'+esc(u)+'"></span>').join('');
-  const load=i=>{const sp=g.children[i];if(sp&&!sp.style.backgroundImage)sp.style.backgroundImage="url('"+sp.dataset.src+"')"};
-  load(galIdx);load((galIdx+1)%list.length);
-  g.dataset.done='1';
-  clearInterval(galTimer);
-  galTimer=setInterval(()=>{
-    if(document.hidden||$('home').hidden)return;
-    const n=g.children.length;if(n<2)return;
-    g.children[galIdx].classList.remove('on');
-    galIdx=(galIdx+1)%n;load(galIdx);load((galIdx+1)%n);
-    g.children[galIdx].classList.add('on');
-  },5000);
+  fillGal($('homeGal'),[...new Set(pics)],true);
 }
+function clubPhotos(k){const m=clubMedia[k];const l=(m&&m.images)?[...m.images]:[];events.forEach(e=>e.club===k&&e.img&&l.push(e.img));return [...new Set(l)]}
 function fmtDate(iso,opt){return new Date(iso+'T12:00:00').toLocaleDateString(lang==='ml'?'ml-IN':'en-GB',opt)}
 function eventCard(ev){
   const d=new Date(ev.start+'T12:00:00');
@@ -616,8 +623,10 @@ function renderExtra(id){
   const t=ui[lang],e=EXTRA[id],[title,text,extra]=t.pages[id],info=(t.clubInfo||{})[id];
   const sessions=events.filter(v=>v.club===id);
   const soon=(e.club&&!info&&!sessions.length)||id==='about'||id==='login';
-  const cover=e.club?coverOf(id):'';
-  const head=(cover?'<div class="photobanner" style="--img:url(\''+esc(cover)+'\')">':'')+'<div class="xhead"><span class="big '+e.tint+'" aria-hidden="true">'+e.ico+'</span><div><h1>'+esc(title)+'</h1>'+(soon?'<span class="pill t-gold">'+esc(t.comingSoon)+'</span>':'')+'</div></div>'+(cover?'</div>':'');
+  const pics=e.club?clubPhotos(id):[];
+  fillGal($('extraGal'),pics,false);
+  $('extra').classList.toggle('with-gal',pics.length>0);
+  const head='<div class="xhead"><span class="big '+e.tint+'" aria-hidden="true">'+e.ico+'</span><div><h1>'+esc(title)+'</h1>'+(soon?'<span class="pill t-gold">'+esc(t.comingSoon)+'</span>':'')+'</div></div>';
   let body='';
   if(id==='events'){
     const today=new Date().toISOString().slice(0,10);
