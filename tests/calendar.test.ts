@@ -7,6 +7,10 @@ import {
   filterEvents,
   monthCounts,
   monthGrid,
+  isPastEvent,
+  pastEvents,
+  todayIso,
+  upcomingEvents,
 } from '../src/lib/calendar';
 import type { EventItem } from '../src/types';
 
@@ -57,5 +61,26 @@ describe('calendar helpers', () => {
     expect(m.get('2026-10-11')).toHaveLength(1);
     expect(m.get('2026-10-12')).toHaveLength(1);
     expect(m.get('2026-10-13')).toBeUndefined();
+  });
+});
+describe('upcoming vs past', () => {
+  const list = [
+    ev('old', '2025-08-31'),
+    ev('range', '2026-09-17', '2026-10-15'),
+    ev('soon', '2027-01-10'),
+    ev('today', '2026-12-21'),
+  ];
+  it('todayIso pads month and day', () => {
+    expect(todayIso(new Date(2026, 0, 5))).toBe('2026-01-05');
+  });
+  it('an event is past only after its last day', () => {
+    expect(isPastEvent(ev('a', '2026-12-20'), '2026-12-21')).toBe(true);
+    expect(isPastEvent(ev('b', '2026-12-21'), '2026-12-21')).toBe(false);
+    expect(isPastEvent(ev('r', '2026-09-17', '2026-10-15'), '2026-10-15')).toBe(false);
+    expect(isPastEvent(ev('r', '2026-09-17', '2026-10-15'), '2026-10-16')).toBe(true);
+  });
+  it('upcoming is soonest first, past is most recent first', () => {
+    expect(upcomingEvents(list, '2026-12-21').map((e) => e.id)).toEqual(['today', 'soon']);
+    expect(pastEvents(list, '2026-12-21').map((e) => e.id)).toEqual(['range', 'old']);
   });
 });

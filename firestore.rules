@@ -27,7 +27,7 @@ service cloud.firestore {
                     && request.resource.data.eventId is string  && request.resource.data.eventId.size() > 0 && request.resource.data.eventId.size() <= 80
                     && request.resource.data.eventTitle is string && request.resource.data.eventTitle.size() <= 200
                     && request.resource.data.name is string    && request.resource.data.name.size() > 0   && request.resource.data.name.size() <= 60
-                    && request.resource.data.email is string   && request.resource.data.email.matches('^[^\\\\s@]+@[^\\\\s@]+\\\\.[^\\\\s@]{2,}$') && request.resource.data.email.size() <= 120
+                    && request.resource.data.email is string   && request.resource.data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$') && request.resource.data.email.size() <= 120
                     && request.resource.data.party is number   && request.resource.data.party >= 1 && request.resource.data.party <= 10
                     && request.resource.data.message is string && request.resource.data.message.size() <= 600
                     && request.resource.data.status == 'new'

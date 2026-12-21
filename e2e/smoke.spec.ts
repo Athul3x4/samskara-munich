@@ -99,10 +99,12 @@ test('empty join form is rejected with an inline error', async ({ page }) => {
 
 test('guide is state-scoped with a Bavaria selector', async ({ page }) => {
   await page.goto('/#guide');
-  const selector = page.locator('.staterow .chip');
-  await expect(selector).toHaveCount(16);
+  // only states with content get a chip; the rest share one "coming soon" chip
+  const selector = page.locator('.staterow button.chip');
+  await expect(selector).toHaveCount(1);
   await expect(selector.first()).toHaveText('Bavaria');
   await expect(selector.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.staterow .chip.soon')).toHaveText('15 more states coming soon');
   await expect(page.locator('#guideChips .chip')).toHaveCount(9);
 });
 
@@ -128,21 +130,6 @@ test('malayalam header keeps the full wordmark clear of the tabs', async ({ page
   expect(r.evRight).toBeLessThan(r.chipLeft);
 });
 
-test('other states show an updated-soon panel', async ({ page }) => {
-  await page.goto('/#guide');
-  const selector = page.locator('.staterow .chip');
-  await expect(selector).toHaveCount(16);
-  await expect(page.locator('#guideIntro')).toHaveCount(1); // Bavaria's lead
-  await selector.nth(1).click(); // Baden-Württemberg — content pending
-  await expect(page.locator('.sooncard h2')).toHaveText('Baden-Württemberg');
-  await expect(page.locator('.sooncard p')).toContainText('updated soon');
-  await expect(page.locator('#guideChips')).toHaveCount(0);
-  await expect(page.locator('#guideIntro')).toHaveCount(0); // lead is Bavaria-only
-  await selector.nth(0).click(); // back to Bavaria
-  await expect(page.locator('#guideChips .chip')).toHaveCount(9);
-  await expect(page.locator('#guideIntro')).toHaveCount(1);
-});
-
 test('chip rows page with the arrow buttons', async ({ page }) => {
   await page.goto('/#guide');
   const row = page.locator('.pagerow', { has: page.locator('#guideChips') });
@@ -154,51 +141,55 @@ test('chip rows page with the arrow buttons', async ({ page }) => {
     .locator('#guideChips')
     .evaluate((el) => (el as HTMLElement).scrollLeft);
   expect(sl).toBeGreaterThan(0);
-  // the state row loads at its left edge: the right arrow pages in,
-  // the left arrow pages back out and then hides
-  const staterow = page.locator('.pagerow', { has: page.locator('.staterow') });
-  await expect(staterow.locator('.pager.left')).toBeHidden();
-  await expect(staterow.locator('.pager.right')).toBeVisible();
-  await staterow.locator('.pager.right').click();
-  await page.waitForTimeout(700);
-  const ssl1 = await page
-    .locator('.staterow')
-    .evaluate((el) => (el as HTMLElement).scrollLeft);
-  expect(ssl1).toBeGreaterThan(0);
-  await staterow.locator('.pager.left').click();
-  await page.waitForTimeout(700);
-  const ssl2 = await page
-    .locator('.staterow')
-    .evaluate((el) => (el as HTMLElement).scrollLeft);
-  expect(ssl2).toBe(0);
-  await expect(staterow.locator('.pager.left')).toBeHidden();
+  // the left arrow appears once the row has scrolled
+  await expect(row.locator('.pager.left')).toBeVisible();
 });
 
-test('events page offers a calendar with year and month filters', async ({ page }) => {
+test('events page lists upcoming first, then past events with filters', async ({ page }) => {
   await page.goto('/#events');
-  const bar = page.locator('.calbar');
-  await expect(bar).toBeVisible();
-  // year chips (2026 + 2025) and month chips (All months + 12)
-  await expect(bar.locator('.chips').nth(0).locator('.chip')).toHaveCount(2);
+  const labels = page.locator('#extraContent > .label');
+  await expect(labels.nth(0)).toHaveText('Upcoming');
+  await expect(labels.nth(1)).toHaveText('Past events');
+  // the year/month filters belong to the past archive (second .calbar)
+  const bar = page.locator('.calbar').nth(1);
+  await expect(bar.locator('.chips').nth(0).locator('.chip')).toHaveCount(2); // 2026 + 2025
   await expect(bar.locator('.chips').nth(1).locator('.chip')).toHaveCount(13);
-  // month filter narrows the list: October 2026 holds two events
+  // month filter narrows the past list: October 2026 holds two events
   await bar.locator('.chips').nth(1).locator('.chip', { hasText: 'Oct' }).click();
-  await expect(page.locator('.evlist .ev')).toHaveCount(2);
+  await expect(page.locator('.evlist.past .ev')).toHaveCount(2);
+  // past events never offer registration
+  await expect(page.locator('.evlist.past .regbtn')).toHaveCount(0);
   // calendar view: month grid with event days highlighted
-  await bar.locator('.seg button', { hasText: 'Calendar' }).click();
+  await page.locator('.calbar').first().locator('.seg button', { hasText: 'Calendar' }).click();
   await expect(page.locator('.calgrid')).toBeVisible();
   const has = page.locator('.calcell.has');
   await expect(has.first()).toBeVisible();
   await has.first().click();
   await expect(page.locator('.evlist .ev').first()).toBeVisible();
-  // registration form opens per event and validates empty input
-  await page.locator('.regbtn').first().click();
-  await expect(page.locator('.regform')).toBeVisible();
-  await page.locator('.regform button[type="submit"]').click();
-  await expect(page.locator('.regform .err').first()).toBeVisible();
   // complete-year map: 12 month tiles
-  await bar.locator('.chips').nth(1).locator('.chip', { hasText: 'All months' }).click();
+  await page.locator('.calbar').nth(1).locator('.chips').nth(1).locator('.chip', { hasText: 'All months' }).click();
   await expect(page.locator('.cayear .calmonth')).toHaveCount(12);
+});
+
+test.describe('registration on an upcoming event', () => {
+  test.use({ serviceWorkers: 'block' });
+  test('upcoming events can be registered for', async ({ page }) => {
+    // add one future event on top of the real data
+    await page.route('**/events.json', async (route) => {
+      const res = await route.fetch();
+      const data = await res.json();
+      const y = new Date().getFullYear() + 1;
+      data.push({ id: 'e2e-future', start: `${y}-03-14`, title: { en: 'Future meetup', ml: 'Future meetup' }, text: { en: '', ml: '' } });
+      await route.fulfill({ response: res, json: data });
+    });
+    await page.goto('/#events');
+    const up = page.locator('#extraContent > .evlist').first();
+    await expect(up.locator('.ev h3')).toHaveText('Future meetup');
+    await up.locator('.regbtn').click();
+    await expect(page.locator('.regform')).toBeVisible();
+    await page.locator('.regform button[type="submit"]').click();
+    await expect(page.locator('.regform .err').first()).toBeVisible();
+  });
 });
 
 test('Bavaria guide renders as a glassy timeline', async ({ page }) => {
