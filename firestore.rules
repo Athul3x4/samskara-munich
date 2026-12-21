@@ -19,6 +19,22 @@ service cloud.firestore {
       allow read, update, delete: if false;
     }
 
+    // Event registrations: same create-only contract as joinRequests,
+    // with the event fields instead of the membership ones.
+    match /eventRegistrations/{id} {
+      allow create: if request.resource.data.keys().hasOnly(
+                         ['eventId','eventTitle','name','email','party','message','language','status','createdAt'])
+                    && request.resource.data.eventId is string  && request.resource.data.eventId.size() > 0 && request.resource.data.eventId.size() <= 80
+                    && request.resource.data.eventTitle is string && request.resource.data.eventTitle.size() <= 200
+                    && request.resource.data.name is string    && request.resource.data.name.size() > 0   && request.resource.data.name.size() <= 60
+                    && request.resource.data.email is string   && request.resource.data.email.matches('^[^\\\\s@]+@[^\\\\s@]+\\\\.[^\\\\s@]{2,}$') && request.resource.data.email.size() <= 120
+                    && request.resource.data.party is number   && request.resource.data.party >= 1 && request.resource.data.party <= 10
+                    && request.resource.data.message is string && request.resource.data.message.size() <= 600
+                    && request.resource.data.status == 'new'
+                    && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if false;
+    }
+
     // Everything else is closed until member login is added.
     match /{document=**} {
       allow read, write: if false;
