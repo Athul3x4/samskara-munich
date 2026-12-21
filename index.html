@@ -24,7 +24,7 @@
   --bg:#f8f6f1;--surface:#ffffff;--surface-2:#f2eee6;--line:#e8e2d6;
   --text:#1f2937;--muted:#6b7280;
   --shadow:0 1px 2px rgba(16,24,40,.04),0 2px 8px rgba(16,24,40,.05);
-  --radius:16px;--header:60px;--bottombar:64px;
+  --radius:16px;--header:72px;--bottombar:64px;
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Malayalam","Helvetica Neue",Arial,sans-serif;
   color-scheme:only light;color:var(--text);background:var(--bg);
   -webkit-text-size-adjust:100%;
@@ -61,20 +61,38 @@ a,button,summary,label{-webkit-tap-highlight-color:transparent}
 .top{position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top);background:var(--surface);background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
 .top::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--brand) 0 33%,var(--gold) 33% 66%,var(--green) 66%)}
 .top .wrap{height:var(--header);display:flex;align-items:center;gap:16px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);margin-right:auto;min-width:0}
-.brand img{width:34px;height:34px}
-.brand b{font-size:1.05rem;letter-spacing:-.01em;line-height:1.1;display:block}
-.brand span{min-width:0}
-.brand small.brand-tag{font-size:.7rem;letter-spacing:.02em;color:var(--brand-text);font-weight:600;margin-top:2px}
-.brand small.w-narrow{display:none}
 /* tagline lives in the header; under the heading only when the header has no room */
 .hero .tagline{display:none}
-@media (max-width:360px){.w-wide{display:none}.brand small.w-narrow{display:block}.brand small.brand-tag{display:none}.hero .tagline{display:block}}
 /* phones: compact language switch shows only the language you can switch to */
 @media (max-width:480px){.seg{padding:0;background:transparent}.seg button[aria-pressed="true"]{display:none}.seg button{background:var(--surface-2);padding:0 12px;min-height:38px;color:var(--text)}}
-.brand b,.brand small{white-space:nowrap}
-@media (max-width:480px){.brand b{font-size:.95rem}.brand img{width:30px;height:30px}.top .wrap{gap:10px}}
-.brand small{display:block;font-size:.75rem;color:var(--muted);line-height:1.2}
+@font-face{font-family:"Poppins";font-weight:500;font-style:normal;font-display:swap;src:url(fonts/poppins-medium.woff) format("woff")}
+@font-face{font-family:"Poppins";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/poppins-bold.woff) format("woff")}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text);margin-right:auto;min-width:0}
+.brand img{width:48px;height:48px;flex:none}
+.wordmark{display:flex;flex-direction:column;min-width:0;font-family:"Poppins",system-ui,sans-serif;line-height:1}
+.wm{white-space:nowrap;font-size:1.6rem;letter-spacing:-.015em}
+.wm b{font-weight:700}
+.wm-s{color:var(--brand-text)}
+.wm-g{color:var(--green-text)}
+.wm-ev{font-style:normal;font-weight:500;font-size:.5em;color:var(--muted);letter-spacing:.02em;vertical-align:.55em;margin-left:1px}
+.brand-tag{display:block;margin-top:5px;white-space:nowrap;font-family:"Poppins",system-ui,sans-serif;font-weight:500;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.brand-tag i{font-style:normal;color:var(--gold);margin:0 .45em;letter-spacing:0;font-weight:700}
+[data-theme="dark"] .wm-g{color:#7cc4a6}
+@media (max-width:1000px){.wm{font-size:1.35rem}.brand img{width:42px;height:42px}.brand-tag{font-size:.6rem;letter-spacing:.14em}}
+@media (max-width:600px){
+  :root{--header:66px}
+  .top .wrap{gap:10px}
+  .brand{gap:9px}
+  .brand img{width:40px;height:40px}
+  .wm{font-size:0;line-height:1}
+  .wm-s{display:block;font-size:1.45rem;line-height:1.05}
+  .wm-g,.wm-ev{line-height:1.5;font-size:.66rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;vertical-align:0;margin:0}
+  .wm-ev{color:var(--muted);letter-spacing:.06em;text-transform:none;font-weight:500;margin-left:.15em}
+  .brand-tag{font-size:.5rem;letter-spacing:.09em;margin-top:3px}
+  .brand-tag i{margin:0 .3em}
+}
+@media (max-width:380px){.brand-tag{display:none}.hero .tagline{display:block!important}.wm-s{font-size:1.35rem}.wm-g,.wm-ev{font-size:.62rem}}
+.hero .tagline{display:none}
 .tabs{display:flex;gap:4px}
 .tabs a{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:600;font-size:.95rem}
 .tabs a:hover{background:var(--surface-2);color:var(--text)}
@@ -404,7 +422,7 @@ footer::before{content:"";display:block;height:3px;margin-top:-24px;margin-botto
   <div class="wrap">
     <a class="brand" href="#home" aria-label="Samskara Germany e.V.">
       <img src="samskara_site_t_logo-100x100.png" alt="" width="34" height="34">
-      <span><b>Samskara<span class="w-wide"> Germany e.V.</span></b><small class="brand-tag">Progressive · Secular · Inclusive</small><small class="w-narrow">Germany e.V.</small></span>
+      <span class="wordmark"><span class="wm"><b class="wm-s">Samskara</b> <b class="wm-g">Germany</b> <i class="wm-ev">e.V.</i></span><small class="brand-tag">Progressive<i>·</i>Secular<i>·</i>Inclusive</small></span>
     </a>
     <nav class="tabs" aria-label="Main">
       <a href="#home" data-tab="home"><svg class="i"><use href="#i-home"/></svg><span></span></a>
