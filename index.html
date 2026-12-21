@@ -106,7 +106,7 @@ h2{font-size:1.1rem;margin:0}
 :lang(ml) .label{text-transform:none;letter-spacing:0}
 
 /* Home */
-.hero{padding:22px 22px 20px;margin:0 -2px;border-radius:20px;background:linear-gradient(135deg,var(--gold-soft) 0%,var(--surface) 55%,var(--green-soft) 100%);border:1px solid var(--line)}
+.hero{position:relative;overflow:hidden;isolation:isolate;padding:22px 22px 20px;margin:0 -2px;border-radius:20px;background:linear-gradient(135deg,var(--gold-soft) 0%,var(--surface) 55%,var(--green-soft) 100%);border:1px solid var(--line)}
 .hero .accent{width:48px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--brand),var(--gold));margin-bottom:16px}
 .hero .tagline{margin:2px 0 12px;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-text)}
 :lang(ml) .hero .tagline{text-transform:none;letter-spacing:0;font-size:.9rem}
@@ -274,6 +274,43 @@ details li::before{content:"";position:absolute;left:-20px;top:21px;width:6px;he
 .flinks a{color:#fff;font-weight:600;text-decoration:none}
 footer p{margin:0 0 6px}
 footer .copy{opacity:.7;font-size:.8rem}
+.hero>*:not(.hero-bg){position:relative;z-index:1}
+.hero-bg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.hero-bg span{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;animation:herofade calc(var(--n,1)*6s) infinite}
+.hero-bg span:only-child{animation:none;opacity:.2}
+.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,var(--surface) 25%,color-mix(in srgb,var(--surface) 55%,transparent) 70%,transparent)}
+@keyframes herofade{0%{opacity:0}8%{opacity:.22}30%{opacity:.22}40%{opacity:0}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.hero-bg span{animation:none}.hero-bg span:first-child{opacity:.2}}
+[data-theme="dark"] .hero-bg span{filter:brightness(.8)}
+.photobanner{position:relative;overflow:hidden;isolation:isolate;border-radius:20px;margin:0 0 16px;padding:72px 18px 18px;background:var(--surface-2)}
+.photobanner::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--img) center/cover no-repeat;opacity:.38}
+.photobanner::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--bg) 70%,transparent) 55%,var(--bg) 100%)}
+.photobanner .xhead{margin:0}
+.photocard{position:relative;overflow:hidden;isolation:isolate}
+.photocard::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--img) center/cover no-repeat;opacity:.2}
+.photocard::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--surface) 35%,color-mix(in srgb,var(--surface) 40%,transparent))}
+.carousel{position:relative}
+.track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-radius:16px;outline:none}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 86%;scroll-snap-align:start;border:0;padding:0;background:var(--surface-2);border-radius:16px;overflow:hidden;cursor:zoom-in;aspect-ratio:4/3}
+.slide:only-child{flex-basis:100%}
+.slide img{width:100%;height:100%;object-fit:cover;display:block}
+@media (min-width:721px){.slide{flex-basis:48%}}
+.carousel .nav{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#1f2937;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.carousel .nav svg{width:20px;height:20px}
+.carousel .prev{left:8px}.carousel .prev svg{transform:rotate(90deg)}
+.carousel .next{right:8px}.carousel .next svg{transform:rotate(-90deg)}
+@media (hover:none){.carousel .nav{display:none}}
+.carousel .count{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px}
+.lightbox{position:fixed;inset:0;z-index:60;background:rgba(10,10,10,.94);display:flex;align-items:center}
+.lightbox[hidden]{display:none}
+.lightbox .carousel{width:100%}
+.lightbox .track{border-radius:0}
+.lightbox .slide{flex-basis:100%;aspect-ratio:auto;height:82vh;background:transparent;border-radius:0;cursor:default}
+.lightbox .slide img{object-fit:contain}
+.lightbox .nav{display:grid}
+.lightbox .count{bottom:-34px;right:50%;transform:translateX(50%)}
+.lbclose{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:2;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;display:grid;place-items:center;cursor:pointer}
 footer{padding:24px 0 32px;color:#dfe9e4;background:var(--green);font-size:.85rem;margin-top:8px}
 footer::before{content:"";display:block;height:3px;margin-top:-24px;margin-bottom:21px;background:linear-gradient(90deg,var(--brand) 0 33%,var(--gold) 33% 66%,var(--green) 66%)}
 @media (max-width:720px){footer{padding-bottom:calc(32px + var(--bottombar) + env(safe-area-inset-bottom))}}
@@ -338,6 +375,7 @@ footer::before{content:"";display:block;height:3px;margin-top:-24px;margin-botto
 <section class="page" id="home">
   <div class="wrap">
     <div class="hero">
+      <div class="hero-bg" id="heroBg" aria-hidden="true"></div>
       <div class="accent"></div>
       <h1 id="homeTitle"></h1>
       <p class="tagline" id="tagline"></p>
@@ -423,6 +461,8 @@ footer::before{content:"";display:block;height:3px;margin-top:-24px;margin-botto
   <div class="wrap" id="extraContent"></div>
 </section>
 
+<div id="lightbox" class="lightbox" role="dialog" aria-modal="true" hidden></div>
+
 <footer><div class="wrap"><p class="flinks"><a href="#about" id="fAbout"></a><a href="#contact" id="fContact"></a><a href="https://samskara-germany.de/impressum/" target="_blank" rel="noopener" id="fImp"></a></p><p id="credit"></p><p class="copy">© Samskara Germany e.V.</p></div></footer>
 
 <nav class="bottom" aria-label="Main">
@@ -496,6 +536,41 @@ function route(){
 }
 
 const T=v=>v&&typeof v==='object'?v[lang]:v;
+function coverOf(k){const m=clubMedia[k];if(m&&m.images&&m.images[0])return m.images[0];const ev=events.find(v=>v.club===k&&v.img);return ev?ev.img:''}
+function carousel(imgs,alt){
+  return '<div class="carousel" data-imgs="'+esc(JSON.stringify(imgs))+'"><div class="track" tabindex="0" aria-label="'+esc(alt)+'">'+
+    imgs.map((u,i)=>'<button type="button" class="slide" data-i="'+i+'"><img src="'+esc(u)+'" alt="'+esc(alt)+' '+(i+1)+'" loading="lazy" decoding="async"></button>').join('')+'</div>'+
+    (imgs.length>1?'<button type="button" class="nav prev" aria-label="Previous">'+icon('chev')+'</button><button type="button" class="nav next" aria-label="Next">'+icon('chev')+'</button><div class="count">1 / '+imgs.length+'</div>':'')+'</div>';
+}
+function trackStep(track,dir){const sl=track.querySelector('.slide');if(sl)track.scrollBy({left:dir*(sl.offsetWidth+10),behavior:'smooth'})}
+function trackIndex(track){const sl=track.querySelector('.slide');return sl?Math.round(track.scrollLeft/(sl.offsetWidth+10)):0}
+document.addEventListener('click',e=>{
+  if(e.target.closest('.lbclose')){closeLightbox();return}
+  const nav=e.target.closest('.carousel .nav');
+  if(nav){trackStep(nav.parentNode.querySelector('.track'),nav.classList.contains('next')?1:-1);return}
+  const sl=e.target.closest('.carousel .slide');
+  if(sl&&!sl.closest('#lightbox'))openLightbox(JSON.parse(sl.closest('.carousel').dataset.imgs),+sl.dataset.i);
+});
+document.addEventListener('scroll',e=>{
+  const tr=e.target;if(!(tr instanceof Element)||!tr.classList.contains('track'))return;
+  const c=tr.parentNode.querySelector('.count');if(c)c.textContent=(trackIndex(tr)+1)+' / '+tr.children.length;
+},true);
+function openLightbox(imgs,i){
+  const lb=$('lightbox');lb.innerHTML='<button type="button" class="lbclose" aria-label="'+esc(ui[lang].close)+'">'+icon('x')+'</button>'+carousel(imgs,'');
+  lb.hidden=false;document.body.style.overflow='hidden';
+  const tr=lb.querySelector('.track');requestAnimationFrame(()=>{tr.scrollLeft=i*(tr.clientWidth+10);tr.focus()});
+}
+function closeLightbox(){const lb=$('lightbox');if(lb.hidden)return;lb.hidden=true;lb.innerHTML='';document.body.style.overflow=''}
+document.addEventListener('keydown',e=>{
+  const lb=$('lightbox');if(lb.hidden)return;
+  if(e.key==='Escape')closeLightbox();
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft')trackStep(lb.querySelector('.track'),e.key==='ArrowRight'?1:-1);
+});
+function renderHeroBg(){
+  const pics=[...new Set([coverOf('club-music'),coverOf('club-chenda'),coverOf('club-photo'),coverOf('club-book')].filter(Boolean))];
+  $('heroBg').innerHTML=pics.map((u,i)=>'<span style="background-image:url(\''+esc(u)+'\');animation-delay:'+(i*6)+'s"></span>').join('');
+  $('heroBg').style.setProperty('--n',pics.length);
+}
 function fmtDate(iso,opt){return new Date(iso+'T12:00:00').toLocaleDateString(lang==='ml'?'ml-IN':'en-GB',opt)}
 function eventCard(ev){
   const d=new Date(ev.start+'T12:00:00');
@@ -509,7 +584,8 @@ function renderExtra(id){
   const t=ui[lang],e=EXTRA[id],[title,text,extra]=t.pages[id],info=(t.clubInfo||{})[id];
   const sessions=events.filter(v=>v.club===id);
   const soon=(e.club&&!info&&!sessions.length)||id==='about'||id==='login';
-  const head='<div class="xhead"><span class="big '+e.tint+'" aria-hidden="true">'+e.ico+'</span><div><h1>'+esc(title)+'</h1>'+(soon?'<span class="pill t-gold">'+esc(t.comingSoon)+'</span>':'')+'</div></div>';
+  const cover=e.club?coverOf(id):'';
+  const head=(cover?'<div class="photobanner" style="--img:url(\''+esc(cover)+'\')">':'')+'<div class="xhead"><span class="big '+e.tint+'" aria-hidden="true">'+e.ico+'</span><div><h1>'+esc(title)+'</h1>'+(soon?'<span class="pill t-gold">'+esc(t.comingSoon)+'</span>':'')+'</div></div>'+(cover?'</div>':'');
   let body='';
   if(id==='events'){
     const today=new Date().toISOString().slice(0,10);
@@ -522,18 +598,17 @@ function renderExtra(id){
     const m=clubMedia[id]||{},imgs=m.images||[];
     const img=(u,cls)=>'<img class="'+cls+'" src="'+esc(u)+'" alt="'+esc(title)+'" loading="lazy" decoding="async">';
     if(info){
-      body=(imgs[0]?img(imgs[0],'clubhero'):'')+
-        '<div class="card xcard"><h2 class="clubtitle">'+esc(info.title)+'</h2>'+info.paras.map(x=>'<p>'+esc(x)+'</p>').join('')+
+      body='<div class="card xcard"><h2 class="clubtitle">'+esc(info.title)+'</h2>'+info.paras.map(x=>'<p>'+esc(x)+'</p>').join('')+
         (info.sections?'<div class="csecs">'+info.sections.map(([h,x])=>'<div class="csec"><h3>'+esc(h)+'</h3><p>'+esc(x)+'</p></div>').join('')+'</div>':'')+
         (info.closing?'<blockquote class="closing">'+esc(info.closing)+'</blockquote>':'')+
         (m.phone?'<p class="enq">'+esc(t.enquiries)+': <a class="tel" href="tel:'+m.phone.replace(/[^\d+]/g,'')+'">'+esc(m.phone)+'</a></p>':'')+
         '<p class="xlinks"><a href="#contact">'+esc(t.contactUs)+' →</a><a href="'+esc(m.url)+'" target="_blank" rel="noopener">'+esc(t.moreOnSite)+' ↗</a></p></div>'+
-        (imgs.length>1?'<p class="label">'+esc(t.photos)+'</p><div class="gallery">'+imgs.slice(1).map(u=>'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+img(u,'')+'</a>').join('')+'</div>':'');
+        (imgs.length?'<p class="label">'+esc(t.photos)+'</p>'+carousel(imgs,title):'');
     }else{
       body='<div class="card xcard"><p>'+esc(text)+'</p>'+(sessions.length?'':'<p style="color:var(--muted)">'+esc(t.clubSoon)+'</p>')+'<p class="xlinks"><a href="#contact">'+esc(t.contactUs)+' →</a></p></div>';
     }
     body+=(sessions.length?'<p class="label">'+esc(t.pastSession)+'</p><div class="evlist past">'+sessions.map(eventCard).join('')+'</div>':'')+
-      '<p class="label">'+esc(t.otherClubs)+'</p><div class="clubgrid">'+CLUBS.filter(k=>k!==id).map(k=>'<a class="card" href="#'+k+'"><span class="dico '+EXTRA[k].tint+'">'+EXTRA[k].ico+'</span>'+esc(t.pages[k][0])+'</a>').join('')+'</div>';
+      '<p class="label">'+esc(t.otherClubs)+'</p><div class="clubgrid">'+CLUBS.filter(k=>k!==id).map(k=>'<a class="card'+(coverOf(k)?' photocard" style="--img:url(\''+esc(coverOf(k))+'\')':'')+'" href="#'+k+'"><span class="dico '+EXTRA[k].tint+'">'+EXTRA[k].ico+'</span>'+esc(t.pages[k][0])+'</a>').join('')+'</div>';
   }else if(id==='contact'){
     const c=t.contact,row=(ico,tint,label,val,href,ext)=>'<a class="card crow" href="'+href+'"'+(ext?' target="_blank" rel="noopener"':'')+'><span class="dico '+tint+'">'+ico+'</span><span><small>'+esc(label)+'</small><b>'+esc(val)+'</b></span><svg class="i arrow"><use href="#i-arrow"/></svg></a>';
     body='<p class="lead" style="margin-bottom:16px">'+esc(text)+'</p><div class="clist">'+
@@ -622,6 +697,7 @@ function render(){
   $('credit').textContent=t.credit;
   $('fAbout').textContent=t.pages.about[0];$('fContact').textContent=t.contact.title;$('fImp').textContent=t.contact.impressum;
   renderMenu();
+  renderHeroBg();
   if(EXTRA[current()])renderExtra(current());
   updateThemeBtn();
   renderDirectory();
