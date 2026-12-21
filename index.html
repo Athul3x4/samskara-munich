@@ -899,7 +899,7 @@ $('loginBtn').addEventListener('click',()=>{if(current()==='login')closeMenu()})
 const INTERESTS=['club-book','club-music','club-photo','club-chenda','club-movie','club-vlog','club-discussion','events','people','volunteer','newcomer'];
 const CCS=[['+49','🇩🇪 +49'],['+91','🇮🇳 +91'],['+43','🇦🇹 +43'],['+41','🇨🇭 +41'],['+44','🇬🇧 +44'],['+31','🇳🇱 +31'],['+33','🇫🇷 +33'],['+39','🇮🇹 +39'],['+34','🇪🇸 +34'],['+971','🇦🇪 +971'],['+1','🇺🇸 +1'],['other','…']];
 let joinSel=new Set(),joinStarted=0;
-function interestLabel(k){const t=ui[lang];return t.pages[k]?(EXTRA[k].ico+' '+t.pages[k][0]):t.join.areas[k]}
+function interestLabel(k){const t=ui[lang];return k.startsWith('club-')?(EXTRA[k].ico+' '+t.pages[k][0]):t.join.areas[k]}
 function renderJoin(){
   const j=ui[lang].join;
   $('jTitle').textContent=j.title;$('jIntro').textContent=j.intro;
@@ -955,7 +955,7 @@ $('joinForm').addEventListener('submit',async e=>{
 function openJoinEmail(d){
   const en=ui.en.join,lines=[
     en.first+': '+d.firstName,en.last+': '+d.lastName,en.email+': '+d.email,en.wa+': '+d.whatsapp,
-    en.interests+': '+d.interests.map(k=>ui.en.pages[k]?ui.en.pages[k][0]:ui.en.join.areas[k]).join(', '),
+    en.interests+': '+d.interests.map(k=>k.startsWith('club-')?ui.en.pages[k][0]:ui.en.join.areas[k].replace(/^\S+\s/,'')).join(', '),
     d.message?en.msg+': '+d.message:'', '', 'Consent to be contacted about membership: yes','Sent from the Samskara app ('+d.language+')'];
   location.href='mailto:samskara.germany@gmail.com?subject='+encodeURIComponent('Join Samskara: '+d.firstName+' '+d.lastName)+'&body='+encodeURIComponent(lines.filter((l,i)=>l||i>5).join('\n'));
 }
