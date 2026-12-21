@@ -1,2 +1,0 @@
-
-importScripts("https://onesignal.com");
