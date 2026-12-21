@@ -249,6 +249,31 @@ details li::before{content:"";position:absolute;left:-20px;top:21px;width:6px;he
 .ticks li::before{content:"";position:absolute;left:4px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--gold)}
 .xlinks{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px!important}
 .xlinks a{font-weight:600;text-decoration:none}
+.ev.has-img{flex-direction:column;padding:0;overflow:hidden;gap:0}
+.ev .evrow{display:flex;gap:16px;align-items:flex-start}
+.ev.has-img .evrow{padding:16px 18px}
+.evimg{width:100%;height:190px;object-fit:cover;display:block;background:var(--surface-2)}
+.clubhero{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius);display:block;margin-bottom:14px;background:var(--surface-2)}
+.clubtitle{font-size:1.2rem;margin:0 0 12px}
+.csecs{display:grid;gap:10px;margin:18px 0 4px}
+.csec{background:var(--surface-2);border-radius:14px;padding:14px 16px;border-left:4px solid var(--gold)}
+.csec:nth-child(2n){border-left-color:var(--green)}
+.csec h3{margin:0 0 4px;font-size:1rem}
+.csec p{margin:0;font-size:.95rem}
+.closing{margin:18px 0 0;padding:12px 16px;border-radius:12px;background:var(--green-soft);color:var(--green-text);font-weight:600;font-style:italic}
+.enq{margin-top:16px!important}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block;background:var(--surface-2)}
+.clist{display:grid;gap:10px}
+.crow{display:flex;align-items:center;gap:14px;padding:14px 16px;text-decoration:none;color:var(--text)}
+.crow small{display:block;color:var(--muted);font-size:.8rem}
+.crow b{display:block;font-size:.95rem;overflow-wrap:anywhere}
+.crow>span:nth-child(2){min-width:0}
+.crow .arrow{margin-left:auto;color:var(--muted)}
+.flinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 10px}
+.flinks a{color:#fff;font-weight:600;text-decoration:none}
+footer p{margin:0 0 6px}
+footer .copy{opacity:.7;font-size:.8rem}
 footer{padding:24px 0 32px;color:#dfe9e4;background:var(--green);font-size:.85rem;margin-top:8px}
 footer::before{content:"";display:block;height:3px;margin-top:-24px;margin-bottom:21px;background:linear-gradient(90deg,var(--brand) 0 33%,var(--gold) 33% 66%,var(--green) 66%)}
 @media (max-width:720px){footer{padding-bottom:calc(32px + var(--bottombar) + env(safe-area-inset-bottom))}}
@@ -398,7 +423,7 @@ footer::before{content:"";display:block;height:3px;margin-top:-24px;margin-botto
   <div class="wrap" id="extraContent"></div>
 </section>
 
-<footer><div class="wrap" id="credit"></div></footer>
+<footer><div class="wrap"><p class="flinks"><a href="#about" id="fAbout"></a><a href="#contact" id="fContact"></a><a href="https://samskara-germany.de/impressum/" target="_blank" rel="noopener" id="fImp"></a></p><p id="credit"></p><p class="copy">© Samskara Germany e.V.</p></div></footer>
 
 <nav class="bottom" aria-label="Main">
   <a href="#home" data-tab="home"><span class="ico"><svg class="i"><use href="#i-home"/></svg></span><span></span></a>
@@ -407,7 +432,7 @@ footer::before{content:"";display:block;height:3px;margin-top:-24px;margin-botto
 </nav>
 
 <script>
-let lang='en',ui={},data=[],guide=[],cats={},cat='all',events=[];
+let lang='en',ui={},data=[],guide=[],cats={},cat='all',events=[],clubMedia={};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const L=(en,ml)=>lang==='ml'?ml:en;
@@ -438,6 +463,7 @@ async function load(){
   const all=await Promise.all(urls.map(u=>fetch('./'+u).then(r=>{if(!r.ok)throw Error(u);return r.json()})));
   ui={en:all[0],ml:all[1]};guide=all[2];data=all[3];cats=all[4];
   events=await fetch('./events.json').then(r=>r.ok?r.json():[]).catch(()=>[]);
+  clubMedia=await fetch('./clubs-media.json').then(r=>r.ok?r.json():{}).catch(()=>({}));
   try{lang=localStorage.getItem('samskara-language')==='ml'?'ml':'en'}catch{}
   render();route();
 }
@@ -453,6 +479,7 @@ const EXTRA={
   'club-vlog':{ico:'🎥',tint:'t-gold',club:1},
   'club-discussion':{ico:'💬',tint:'t-green',club:1},
   'about':{ico:'🤝',tint:'t-red'},
+  'contact':{ico:'✉️',tint:'t-gold'},
   'login':{ico:'🔐',tint:'t-green'}
 };
 const CLUBS=Object.keys(EXTRA).filter(k=>EXTRA[k].club);
@@ -474,13 +501,14 @@ function eventCard(ev){
   const d=new Date(ev.start+'T12:00:00');
   const when=ev.end?fmtDate(ev.start,{day:'numeric',month:'short'})+' – '+fmtDate(ev.end,{day:'numeric',month:'short',year:'numeric'}):fmtDate(ev.start,{weekday:'short',day:'numeric',month:'long',year:'numeric'});
   const meta=[when,T(ev.time),T(ev.place)].filter(Boolean).map(esc).join(' · ');
-  return '<article class="card ev"><div class="evdate t-gold"><b>'+d.getDate()+'</b><span>'+esc(fmtDate(ev.start,{month:'short'}))+'</span><small>'+d.getFullYear()+'</small></div>'+
+  return (ev.img?'<article class="card ev has-img"><img class="evimg" src="'+esc(ev.img)+'" alt="" loading="lazy" decoding="async">':'<article class="card ev">')+'<div class="evrow"><div class="evdate t-gold"><b>'+d.getDate()+'</b><span>'+esc(fmtDate(ev.start,{month:'short'}))+'</span><small>'+d.getFullYear()+'</small></div>'+
     '<div class="evbody"><h3>'+esc(T(ev.title))+'</h3><p class="evmeta">'+meta+'</p><p>'+esc(T(ev.text))+'</p>'+
-    (ev.url?'<a href="'+esc(ev.url)+'" target="_blank" rel="noopener">'+esc(ui[lang].details)+' ↗</a>':'')+'</div></article>';
+    (ev.url?'<a href="'+esc(ev.url)+'" target="_blank" rel="noopener">'+esc(ui[lang].details)+' ↗</a>':'')+'</div></div></article>';
 }
 function renderExtra(id){
   const t=ui[lang],e=EXTRA[id],[title,text,extra]=t.pages[id],info=(t.clubInfo||{})[id];
-  const soon=(e.club&&!info)||id==='about'||id==='login';
+  const sessions=events.filter(v=>v.club===id);
+  const soon=(e.club&&!info&&!sessions.length)||id==='about'||id==='login';
   const head='<div class="xhead"><span class="big '+e.tint+'" aria-hidden="true">'+e.ico+'</span><div><h1>'+esc(title)+'</h1>'+(soon?'<span class="pill t-gold">'+esc(t.comingSoon)+'</span>':'')+'</div></div>';
   let body='';
   if(id==='events'){
@@ -491,16 +519,31 @@ function renderExtra(id){
       '<p class="label">'+esc(t.upcoming)+'</p>'+(up.length?'<div class="evlist">'+up.map(eventCard).join('')+'</div>':'<div class="card xempty"><div class="big">🗓️</div>'+esc(extra)+'</div>')+
       (past.length?'<p class="label">'+esc(t.pastEvents)+'</p><div class="evlist past">'+past.map(eventCard).join('')+'</div>':'');
   }else if(e.club){
-    const sessions=events.filter(v=>v.club===id);
-    body='<div class="card xcard"><p>'+esc(text)+'</p>'+
-      (info?'<p class="label" style="margin:18px 0 8px">'+esc(t.whatWeDo)+'</p><ul class="ticks">'+info.bullets.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul>'+
-        (info.phone?'<p style="margin-top:14px">'+esc(t.enquiries)+': <a class="tel" href="tel:'+info.phone.replace(/[^\d+]/g,'')+'">'+esc(info.phone)+'</a></p>':'')+
-        '<p class="xlinks"><a href="'+esc(info.url)+'" target="_blank" rel="noopener">'+esc(t.moreOnSite)+' ↗</a><a href="https://samskara-germany.de/contact-us/" target="_blank" rel="noopener">'+esc(t.contactUs)+' ↗</a></p>'
-       :'<p style="color:var(--muted)">'+esc(t.clubSoon)+'</p>')+'</div>'+
-      (sessions.length?'<p class="label">'+esc(t.pastSession)+'</p><div class="evlist past">'+sessions.map(eventCard).join('')+'</div>':'')+
+    const m=clubMedia[id]||{},imgs=m.images||[];
+    const img=(u,cls)=>'<img class="'+cls+'" src="'+esc(u)+'" alt="'+esc(title)+'" loading="lazy" decoding="async">';
+    if(info){
+      body=(imgs[0]?img(imgs[0],'clubhero'):'')+
+        '<div class="card xcard"><h2 class="clubtitle">'+esc(info.title)+'</h2>'+info.paras.map(x=>'<p>'+esc(x)+'</p>').join('')+
+        (info.sections?'<div class="csecs">'+info.sections.map(([h,x])=>'<div class="csec"><h3>'+esc(h)+'</h3><p>'+esc(x)+'</p></div>').join('')+'</div>':'')+
+        (info.closing?'<blockquote class="closing">'+esc(info.closing)+'</blockquote>':'')+
+        (m.phone?'<p class="enq">'+esc(t.enquiries)+': <a class="tel" href="tel:'+m.phone.replace(/[^\d+]/g,'')+'">'+esc(m.phone)+'</a></p>':'')+
+        '<p class="xlinks"><a href="#contact">'+esc(t.contactUs)+' →</a><a href="'+esc(m.url)+'" target="_blank" rel="noopener">'+esc(t.moreOnSite)+' ↗</a></p></div>'+
+        (imgs.length>1?'<p class="label">'+esc(t.photos)+'</p><div class="gallery">'+imgs.slice(1).map(u=>'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+img(u,'')+'</a>').join('')+'</div>':'');
+    }else{
+      body='<div class="card xcard"><p>'+esc(text)+'</p>'+(sessions.length?'':'<p style="color:var(--muted)">'+esc(t.clubSoon)+'</p>')+'<p class="xlinks"><a href="#contact">'+esc(t.contactUs)+' →</a></p></div>';
+    }
+    body+=(sessions.length?'<p class="label">'+esc(t.pastSession)+'</p><div class="evlist past">'+sessions.map(eventCard).join('')+'</div>':'')+
       '<p class="label">'+esc(t.otherClubs)+'</p><div class="clubgrid">'+CLUBS.filter(k=>k!==id).map(k=>'<a class="card" href="#'+k+'"><span class="dico '+EXTRA[k].tint+'">'+EXTRA[k].ico+'</span>'+esc(t.pages[k][0])+'</a>').join('')+'</div>';
+  }else if(id==='contact'){
+    const c=t.contact,row=(ico,tint,label,val,href,ext)=>'<a class="card crow" href="'+href+'"'+(ext?' target="_blank" rel="noopener"':'')+'><span class="dico '+tint+'">'+ico+'</span><span><small>'+esc(label)+'</small><b>'+esc(val)+'</b></span><svg class="i arrow"><use href="#i-arrow"/></svg></a>';
+    body='<p class="lead" style="margin-bottom:16px">'+esc(text)+'</p><div class="clist">'+
+      row('📞','t-green',c.phone,'+49 173 6818499','tel:+491736818499')+
+      row('✉️','t-gold',c.email,'samskara.germany@gmail.com','mailto:samskara.germany@gmail.com')+
+      row('💬','t-green',c.whatsapp,c.join,'https://chat.whatsapp.com/CxvSmUSlTbOD2g0F6UJjZK',1)+
+      row('🎵','t-red',c.clubsLine,'+49 1515 1842637','tel:+4915151842637')+
+      '</div><p class="label">Samskara Germany e.V.</p><p class="xlinks" style="margin-top:0!important"><a href="https://samskara-germany.de/" target="_blank" rel="noopener">samskara-germany.de ↗</a><a href="https://samskara-germany.de/impressum/" target="_blank" rel="noopener">'+esc(c.impressum)+' ↗</a></p>';
   }else if(id==='about'){
-    body='<div class="card xcard"><p>'+esc(text)+'</p><p style="color:var(--muted)">'+esc(extra)+'</p><p><a href="https://samskara-germany.de/" target="_blank" rel="noopener" style="font-weight:600">'+esc(t.visit)+' ↗</a></p></div>';
+    body='<div class="card xcard"><p>'+esc(text)+'</p><p style="color:var(--muted)">'+esc(extra)+'</p><p class="xlinks"><a href="#contact">'+esc(t.contactUs)+' →</a><a href="https://samskara-germany.de/" target="_blank" rel="noopener">'+esc(t.visit)+' ↗</a></p></div>';
   }else if(id==='login'){
     body='<div class="card xcard"><p>'+esc(text)+'</p><button class="btn primary" type="button" disabled>'+esc(t.login)+' · '+esc(t.comingSoon)+'</button></div>';
   }
@@ -517,7 +560,7 @@ function renderMenu(){
     row('events',EXTRA.events.ico,EXTRA.events.tint,t.pages.events[0])+
     '<div class="grp">'+esc(t.clubs)+'</div>'+
     CLUBS.map(k=>row(k,EXTRA[k].ico,EXTRA[k].tint,t.pages[k][0])).join('')+
-    '<div class="grp"></div>'+row('about',EXTRA.about.ico,EXTRA.about.tint,t.pages.about[0]);
+    '<div class="grp"></div>'+row('about',EXTRA.about.ico,EXTRA.about.tint,t.pages.about[0])+row('contact',EXTRA.contact.ico,EXTRA.contact.tint,t.pages.contact[0]);
   $('menuTitle').textContent=t.menu;
   $('menuBtn').setAttribute('aria-label',t.menu);$('menuBtn').title=t.menu;
   $('menuClose').setAttribute('aria-label',t.close);
@@ -577,6 +620,7 @@ function render(){
   $('catChips').innerHTML=[['all',t.all]].concat(Object.entries(cats).map(([k,v])=>[k,CAT_EMOJI[k]+' '+v[lang==='ml'?1:0]]))
     .map(([k,label])=>'<button class="chip" type="button" data-cat="'+k+'" aria-pressed="'+(k===cat)+'">'+esc(label)+'</button>').join('');
   $('credit').textContent=t.credit;
+  $('fAbout').textContent=t.pages.about[0];$('fContact').textContent=t.contact.title;$('fImp').textContent=t.contact.impressum;
   renderMenu();
   if(EXTRA[current()])renderExtra(current());
   updateThemeBtn();
