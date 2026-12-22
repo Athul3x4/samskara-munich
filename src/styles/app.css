@@ -30,6 +30,10 @@
 html{scroll-padding-top:calc(var(--header) + env(safe-area-inset-top) + 64px)}
 body{margin:0;font-size:16px;line-height:1.55;background:var(--bg);color:var(--text);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 body>.page{flex:1 0 auto}
+html,body{overflow-x:clip}
+#root{flex:1 0 auto;display:flex;flex-direction:column}
+#root>.page{flex:1 0 auto}
+#root>footer{margin-top:auto}
 a{color:var(--brand-text)}
 button,input{font:inherit;color:inherit}
 a,button,summary,label{-webkit-tap-highlight-color:transparent}
@@ -148,13 +152,14 @@ h2{font-size:1.1rem;margin:0}
 .sticky{position:sticky;top:calc(var(--header) + env(safe-area-inset-top));z-index:10;background:var(--bg);padding:8px 20px 0;margin:0 -20px}
 .guide-tools{display:flex;justify-content:flex-end;margin:4px 0 8px}
 .linkbtn{border:0;background:none;color:var(--brand-text);font-weight:600;font-size:.9rem;cursor:pointer;padding:6px 0}
-.acc{display:grid;gap:12px}
+.acc{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.acc>*,.tl-item,.timeline .card{min-width:0}
 details.card{overflow:hidden}
 details summary{list-style:none;display:block;cursor:pointer}
 details summary .sum{display:flex;align-items:center;gap:14px;padding:16px 18px;min-height:64px}
 details summary::-webkit-details-marker{display:none}
 details summary .emoji{width:40px;height:40px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;font-size:1.25rem;flex:none}
-details summary h2{flex:1}
+details summary h2{flex:1;min-width:0;overflow-wrap:break-word;hyphens:auto}
 details summary .count{font-size:.8rem;color:var(--muted);font-weight:600}
 details summary .chev{color:var(--muted);transition:transform .2s}
 details[open] summary .chev{transform:rotate(180deg)}
@@ -490,3 +495,34 @@ footer::before{content:"";display:block;height:3px;margin-top:-24px;margin-botto
   .timeline .card::before{display:none}
 }
 @media (prefers-reduced-motion:reduce){#guide .chip:hover,#guide details.card>summary:hover{transform:none}}
+/* Phones (fix 2026-12-21): keep timeline cards inside the screen.
+   Section headers get tighter spacing; directory buttons move under the text. */
+@media (max-width:480px){
+  details summary .sum{gap:8px;padding:14px 12px}
+  details summary .emoji{width:34px;height:34px;font-size:1.05rem}
+  details summary h2{font-size:1rem}
+  .movebtn{width:26px;height:26px}
+  .guide-move{margin-left:0}
+  details summary .chev,details summary svg.chev{width:18px;height:18px;flex:none}
+  details ul{padding:0 12px 8px 34px}
+  .row{flex-wrap:wrap;gap:6px 12px;padding:12px}
+  .row .cat{width:34px;height:34px;font-size:1rem}
+  .row .body{flex:1 1 calc(100% - 46px)}
+  .row .actions{flex-basis:100%;padding-left:46px;gap:8px}
+  .row .act{width:36px;height:36px}
+}
+
+/* Events (2026-12-21): past events sit below upcoming ones, slightly muted */
+.evlist.past .ev{opacity:.92}
+.evlist.past .evimg{filter:saturate(.75)}
+.sublabel{font-size:.78rem;font-weight:700;color:var(--muted);margin:14px 2px 8px}
+.chip.soon{background:transparent;border-style:dashed;color:var(--muted);box-shadow:none;cursor:default;font-weight:600}
+/* Chip rows (fix 2026-12-21): chips use the full width again; the arrows
+   float over a soft fade at the edge instead of reserving empty space. */
+.pagerow .chips{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px;scroll-padding-left:20px;scroll-padding-right:20px}
+.pagerow.can-r .chips{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 72px),transparent calc(100% - 8px));mask-image:linear-gradient(to right,#000 calc(100% - 72px),transparent calc(100% - 8px))}
+.pagerow.can-l .chips{-webkit-mask-image:linear-gradient(to right,transparent 8px,#000 72px);mask-image:linear-gradient(to right,transparent 8px,#000 72px)}
+.pagerow.can-l.can-r .chips{-webkit-mask-image:linear-gradient(to right,transparent 8px,#000 72px,#000 calc(100% - 72px),transparent calc(100% - 8px));mask-image:linear-gradient(to right,transparent 8px,#000 72px,#000 calc(100% - 72px),transparent calc(100% - 8px))}
+.pagerow .pager{top:calc(50% - 4px);background:var(--surface);border-color:var(--line);box-shadow:0 2px 8px rgba(0,0,0,.16)}
+.pagerow .pager.left{left:-8px}
+.pagerow .pager.right{right:-8px}

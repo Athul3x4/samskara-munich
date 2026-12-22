@@ -41,7 +41,7 @@ export function ChipPager({ rowRef, label, children }: Props) {
   };
 
   return (
-    <div className="pagerow">
+    <div className={'pagerow' + (canL ? ' can-l' : '') + (canR ? ' can-r' : '')}>
       <button
         type="button"
         className="pager left"

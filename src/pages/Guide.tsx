@@ -46,7 +46,12 @@ export function Guide({ hidden }: { hidden?: boolean }) {
   const { t, guide, L } = useApp();
   const chipsRef = useRef<HTMLDivElement>(null);
 
-  const states = guide.states;
+  const allStates = guide.states;
+  // Only states that already have guide content get their own chip; the rest
+  // are summarised in one "more states coming soon" chip (fix 2026-12-21).
+  const readyStates = allStates.filter((s) => (guide.byState[s.id] ?? []).length > 0);
+  const states = readyStates.length ? readyStates : allStates;
+  const soonCount = allStates.length - states.length;
   const [stateId, setStateId] = useState<string | null>(null);
   const sid = states.some((s) => s.id === stateId) ? (stateId as string) : states[0]?.id ?? '';
   const sections = guide.byState[sid] ?? [];
@@ -191,6 +196,11 @@ export function Guide({ hidden }: { hidden?: boolean }) {
                 {L(s.en, s.ml)}
               </button>
             ))}
+            {soonCount > 0 && (
+              <span className="chip state soon" aria-disabled="true">
+                {t ? t.statesSoon.replace('{n}', String(soonCount)) : ''}
+              </span>
+            )}
           </div>
           </ChipPager>
         )}

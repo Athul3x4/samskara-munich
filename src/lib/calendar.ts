@@ -106,3 +106,22 @@ export function weekdayLabels(lang: 'en' | 'ml'): string[] {
   }
   return out;
 }
+/** Today's local date as ISO 'YYYY-MM-DD'. */
+export function todayIso(now: Date = new Date()): string {
+  return isoOf(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+/** An event is past once its last day (end, or start) is before today. */
+export function isPastEvent(ev: EventItem, today: string = todayIso()): boolean {
+  return (ev.end || ev.start) < today;
+}
+
+/** Upcoming (incl. ongoing) events, soonest first. */
+export function upcomingEvents(events: EventItem[], today: string = todayIso()): EventItem[] {
+  return events.filter((e) => !isPastEvent(e, today)).sort((a, b) => a.start.localeCompare(b.start));
+}
+
+/** Past events, most recent first. */
+export function pastEvents(events: EventItem[], today: string = todayIso()): EventItem[] {
+  return events.filter((e) => isPastEvent(e, today)).sort((a, b) => b.start.localeCompare(a.start));
+}

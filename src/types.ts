@@ -134,6 +134,7 @@ export interface Ui {
   resetOrder: string;
   states: string;
   stateSoon: string;
+  statesSoon: string;
   darkMode: string;
   lightMode: string;
   alertsTitle: string;

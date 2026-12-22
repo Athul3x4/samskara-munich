@@ -14,6 +14,10 @@ import {
   monthGrid,
   monthLabel,
   weekdayLabels,
+  todayIso,
+  isPastEvent,
+  upcomingEvents,
+  pastEvents,
 } from '../lib/calendar';
 import { fmtDate } from '../lib/format';
 import { EventCard } from '../components/EventCard';
@@ -91,15 +95,22 @@ export function Extra({ hidden }: { hidden?: boolean }) {
   let body: ReactNode = null;
 
   if (id === 'events') {
-    const years = eventYears(events);
-    const list = filterEvents(events, { year, month });
+    const today = todayIso();
+    const upcoming = upcomingEvents(events, today);
+    const past = pastEvents(events, today);
+    // list view filters only the past archive; the calendar filters everything
+    const years = view === 'list' ? eventYears(past) : eventYears(events);
+    const list =
+      view === 'list'
+        ? filterEvents(past, { year, month }).reverse() // most recent first
+        : filterEvents(events, { year, month });
     const cov = coverage(events);
     const card = (ev: EventItem) => (
       <EventCard
         key={ev.id}
         ev={ev}
         footer={
-          openReg === ev.id ? (
+          isPastEvent(ev, today) ? undefined : openReg === ev.id ? (
             <EventRegForm ev={ev} onClose={() => setOpenReg(null)} />
           ) : (
             <button type="button" className="regbtn" onClick={() => setOpenReg(ev.id)}>
@@ -109,7 +120,7 @@ export function Extra({ hidden }: { hidden?: boolean }) {
         }
       />
     );
-    const controls = (
+    const viewSwitch = (
       <div className="calbar">
         <div className="seg" role="group" aria-label={t.cal.list + ' / ' + t.cal.calendar}>
           <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>
@@ -119,6 +130,10 @@ export function Extra({ hidden }: { hidden?: boolean }) {
             {t.cal.calendar}
           </button>
         </div>
+      </div>
+    );
+    const controls = (
+      <div className="calbar">
         <div className="chips" role="group" aria-label={t.cal.year}>
           {years.map((y) => (
             <button
@@ -167,8 +182,22 @@ export function Extra({ hidden }: { hidden?: boolean }) {
 
     let body2: ReactNode;
     if (view === 'list') {
+      const upcomingBlock = (
+        <>
+          <p className="label">{t.upcoming}</p>
+          {upcoming.length ? (
+            <div className="evlist">{upcoming.map(card)}</div>
+          ) : (
+            <div className="card xempty">
+              <div className="big">🗓️</div>
+              {t.pages.events[2]}
+            </div>
+          )}
+        </>
+      );
+      let pastList: ReactNode;
       if (!list.length) {
-        body2 = (
+        pastList = (
           <div className="card xempty">
             <div className="big">🗓️</div>
             {t.cal.noEvents}
@@ -183,21 +212,33 @@ export function Extra({ hidden }: { hidden?: boolean }) {
           if (l) l.push(ev);
           else groups.set(m, [ev]);
         });
-        body2 = (
+        pastList = (
           <>
             {[...groups.entries()].map(([m, evs]) => (
               <div key={m}>
-                <p className="label">
+                <p className="sublabel">
                   {monthLabel(m, lang)} {year}
                 </p>
-                <div className="evlist">{evs.map(card)}</div>
+                <div className="evlist past">{evs.map(card)}</div>
               </div>
             ))}
           </>
         );
       } else {
-        body2 = <div className="evlist">{list.map(card)}</div>;
+        pastList = <div className="evlist past">{list.map(card)}</div>;
       }
+      body2 = (
+        <>
+          {upcomingBlock}
+          {past.length > 0 && (
+            <>
+              <p className="label">{t.pastEvents}</p>
+              {controls}
+              {pastList}
+            </>
+          )}
+        </>
+      );
     } else if (month === 'all') {
       // complete-year map: one tile per month with its event count
       const counts = monthCounts(events, year);
@@ -267,7 +308,8 @@ export function Extra({ hidden }: { hidden?: boolean }) {
         <p className="lead" style={{ marginBottom: 8 }}>
           {text}
         </p>
-        {controls}
+        {viewSwitch}
+        {view === 'cal' && controls}
         {body2}
       </>
     );
