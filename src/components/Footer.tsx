@@ -4,7 +4,9 @@
 import { useApp } from '../state/app';
 
 export function Footer() {
-  const { t } = useApp();
+  const { t, view } = useApp();
+  // The directory credit belongs to the Guide and Directory content only.
+  const showCredit = view === 'guide' || view === 'directory';
   return (
     <footer>
       <div className="wrap">
@@ -15,7 +17,7 @@ export function Footer() {
             {t ? t.contact.impressum : ''}
           </a>
         </p>
-        <p id="credit">{t ? t.credit : ''}</p>
+        {showCredit && <p id="credit">{t ? t.credit : ''}</p>}
         <p className="copy">© Samskara Germany e.V.</p>
       </div>
     </footer>
