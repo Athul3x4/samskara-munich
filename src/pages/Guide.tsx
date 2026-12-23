@@ -244,7 +244,7 @@ export function Guide({ hidden }: { hidden?: boolean }) {
             {t ? (allOpen ? t.collapseAll : t.expandAll) : ''}
           </button>
           {!isDefault && (
-            <button className="linkbtn" type="button" onClick={resetOrder}>
+            <button className="linkbtn resetorder" type="button" onClick={resetOrder}>
               {t ? t.resetOrder : ''}
             </button>
           )}

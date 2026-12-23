@@ -9,9 +9,12 @@ import { Gallery } from '../components/Gallery';
 import { Icon } from '../components/Icon';
 import { LOAD_ERROR_MESSAGE } from '../lib/constants';
 import { swReady } from '../lib/sw';
+import { INSTALLED } from '../lib/installed';
+import { upcomingEvents } from '../lib/calendar';
+import { fmtDate } from '../lib/format';
 
 export function Home({ hidden }: { hidden?: boolean }) {
-  const { t, status, clubMedia, events, L } = useApp();
+  const { t, status, clubMedia, events, L, lang } = useApp();
   const [notifyStatus, setNotifyStatus] = useState('');
 
   // renderHomeGal(): every club and event photo, de-duplicated, random start.
@@ -55,6 +58,100 @@ export function Home({ hidden }: { hidden?: boolean }) {
       setNotifyStatus(L('Enable notifications first.', 'ആദ്യം അനുമതി നൽകുക.'));
     }
   };
+
+  // Installed app: a calmer Home with only what members use day to day.
+  if (INSTALLED) {
+    const next = upcomingEvents(events)[0];
+    const alertsOn = typeof Notification !== 'undefined' && Notification.permission === 'granted';
+    return (
+      <section className="page apphome" id="home" hidden={hidden}>
+        <Gallery id="homeGal" list={homePics} random className="homegal" />
+        <div className="wrap">
+          <div className="hero">
+            <div className="hero-bg" aria-hidden="true">
+              <img src="logo-mark.svg" alt="" />
+            </div>
+            <div className="accent"></div>
+            <h1 id="homeTitle">{t ? t.homeTitle : ''}</h1>
+            {status === 'error' && <p className="lead">{LOAD_ERROR_MESSAGE}</p>}
+            <div className="heroact">
+              <a id="joinHero" className="btn primary" href="#join">
+                <Icon name="join" />
+                <span>{t ? t.join.heroCta : ''}</span>
+              </a>
+            </div>
+          </div>
+
+          <p className="label">{t ? t.upcoming : ''}</p>
+          {next ? (
+            <a className="card nextev" href="#events">
+              <span className="when">
+                <b>{fmtDate(next.start, { day: 'numeric' }, lang)}</b>
+                <small>{fmtDate(next.start, { month: 'short' }, lang)}</small>
+              </span>
+              <span className="what">
+                <strong>{next.title[lang] || next.title.en}</strong>
+                <small>
+                  {fmtDate(next.start, { weekday: 'long' }, lang)}
+                  {next.time ? ' · ' + next.time : ''}
+                  {next.place ? ' · ' + (next.place[lang] || next.place.en) : ''}
+                </small>
+              </span>
+              <svg className="i arrow">
+                <use href="#i-arrow" />
+              </svg>
+            </a>
+          ) : (
+            <a className="card nextev empty" href="#events">
+              <span className="what">
+                <strong>{L('No upcoming events right now', 'ഇപ്പോൾ വരാനിരിക്കുന്ന പരിപാടികളില്ല')}</strong>
+                <small>{L('See past events', 'കഴിഞ്ഞ പരിപാടികൾ കാണുക')}</small>
+              </span>
+              <svg className="i arrow">
+                <use href="#i-arrow" />
+              </svg>
+            </a>
+          )}
+
+          <div className="minitiles">
+            <a className="card" href="#guide">
+              <span className="badge-ico t-green">
+                <Icon name="book" />
+              </span>
+              <strong>{t ? t.tabsShort[1] : ''}</strong>
+            </a>
+            <a className="card" href="#directory">
+              <span className="badge-ico t-gold">
+                <Icon name="list" />
+              </span>
+              <strong>{t ? t.tabsShort[2] : ''}</strong>
+            </a>
+          </div>
+
+          {!alertsOn && (
+            <div className="card alertrow">
+              <span className="badge-ico t-gold">
+                <Icon name="bell" />
+              </span>
+              <span className="txt">{L('Get alerts about events', 'പരിപാടികളുടെ അറിയിപ്പുകൾ നേടുക')}</span>
+              <button type="button" id="notify" className="btn primary sm" onClick={onNotify}>
+                {L('Turn on', 'ഓണാക്കുക')}
+              </button>
+            </div>
+          )}
+          <p id="status" className="status" role="status" aria-live="polite">
+            {notifyStatus}
+          </p>
+
+          <div className="sosrow">
+            <span>{t ? t.emergency : ''}</span>
+            <a href="tel:112" aria-label={t ? '112 – ' + t.emergency112 : '112'}>112</a>
+            <a href="tel:116117" aria-label={t ? '116117 – ' + t.emergency116 : '116117'}>116117</a>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="page" id="home" hidden={hidden}>

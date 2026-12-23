@@ -3,6 +3,7 @@
 
 import { useApp } from '../state/app';
 import { Icon } from './Icon';
+import { INSTALLED } from '../lib/installed';
 
 const TABS = [
   { id: 'home', icon: 'home' },
@@ -11,7 +12,7 @@ const TABS = [
 ] as const;
 
 export function BottomNav() {
-  const { t, route } = useApp();
+  const { t, route, L, openMenu, menuOpen } = useApp();
   return (
     <nav className="bottom" aria-label="Main">
       {TABS.map(({ id, icon }, i) => (
@@ -22,6 +23,22 @@ export function BottomNav() {
           <span>{t ? t.tabsShort[i] : ''}</span>
         </a>
       ))}
+      {INSTALLED && (
+        <>
+          <a href="#events" data-tab="events" aria-current={route.id === 'events' ? 'page' : undefined}>
+            <span className="ico">
+              <Icon name="cal" />
+            </span>
+            <span>{L('Events', 'പരിപാടികൾ')}</span>
+          </a>
+          <button type="button" className="navbtn" aria-expanded={menuOpen} onClick={openMenu}>
+            <span className="ico">
+              <Icon name="menu" />
+            </span>
+            <span>{L('More', 'കൂടുതൽ')}</span>
+          </button>
+        </>
+      )}
     </nav>
   );
 }

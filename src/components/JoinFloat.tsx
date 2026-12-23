@@ -8,6 +8,7 @@
 import { useEffect, useRef } from 'react';
 import { useApp } from '../state/app';
 import { Icon } from './Icon';
+import { INSTALLED } from '../lib/installed';
 
 const KEY = 'samskara-join-pos';
 const M = 12;
@@ -132,7 +133,14 @@ export function JoinFloat() {
   }, [t]);
 
   return (
-    <a href="#join" id="joinFloat" className="joinfloat" ref={ref}>
+    <a
+      href="#join"
+      id="joinFloat"
+      className="joinfloat"
+      ref={ref}
+      // Installed app: Join lives on Home and in the menu instead.
+      style={INSTALLED ? { display: 'none' } : undefined}
+    >
       <Icon name="join" />
       <span>{t ? t.join.cta : ''}</span>
     </a>
