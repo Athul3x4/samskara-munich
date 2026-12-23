@@ -39,34 +39,30 @@ test('language toggle switches the UI language', async ({ page }) => {
   expect(after).not.toBe(before);
 });
 
-test('guide chips jump to their section', async ({ page }) => {
+test('guide sections all start collapsed, also after leaving the page', async ({ page }) => {
   await page.goto('/#guide');
-  const chips = page.locator('#guideChips .chip');
-  await expect(chips).toHaveCount(9);
-  await chips.nth(4).click();
-  await expect(page.locator('#sec-4')).toHaveJSProperty('open', true);
+  const cards = page.locator('#guideContent details.card');
+  await expect(cards.first()).toBeVisible();
+  expect(await page.locator('#guideContent details[open]').count()).toBe(0);
+  await expect(page.locator('#guideChips')).toHaveCount(0);
+  await cards.nth(2).locator('summary').click();
+  await expect(cards.nth(2)).toHaveAttribute('open', '');
+  await page.evaluate(() => (location.hash = '#home'));
+  await page.evaluate(() => (location.hash = '#guide'));
+  await expect(cards.nth(2)).not.toHaveAttribute('open', '');
 });
 
-test('directory category chips open that category', async ({ page }) => {
+test('directory categories all start collapsed, with no chip row', async ({ page }) => {
   await page.goto('/#directory');
-  // rows render only after the runtime JSON fetch resolves
-  await expect(page.locator('#results .row').first()).toBeVisible();
-  const nodes = page.locator('#results .tl-node');
   const cards = page.locator('#results details.card');
-  await expect(nodes).toHaveCount(await cards.count());
-  // clicking a chip keeps the full timeline: it opens and scrolls to the card
-  await page.locator('#catChips .chip').nth(2).click(); // .first() is "All", .nth(1) family
-  await expect(page.locator('#dircat-health')).toHaveAttribute('open', '');
-  // the "All" chip has no node, so the health node sits one slot earlier
-  await expect(
-    page.locator('#results .tl-node[aria-controls="dircat-health"]'),
-  ).toHaveClass(/\bon\b/);
-  await expect
-    .poll(async () => (await page.locator('#dircat-health').boundingBox())?.y ?? 9999)
-    .toBeLessThan(400);
-  // "All" re-opens every category
-  await page.locator('#catChips .chip').first().click();
-  expect(await page.locator('#results details[open]').count()).toBe(await cards.count());
+  await expect(cards.first()).toBeVisible();
+  await expect(page.locator('#catChips')).toHaveCount(0);
+  expect(await page.locator('#results details[open]').count()).toBe(0);
+  await cards.nth(1).locator('summary').click();
+  await expect(cards.nth(1)).toHaveAttribute('open', '');
+  await page.evaluate(() => (location.hash = '#home'));
+  await page.evaluate(() => (location.hash = '#directory'));
+  await expect(cards.nth(1)).not.toHaveAttribute('open', '');
 });
 
 test('directory categories collapse on a glowing timeline', async ({ page }) => {
@@ -75,11 +71,9 @@ test('directory categories collapse on a glowing timeline', async ({ page }) => 
   const cards = page.locator('#results details.card');
   await expect(nodes.first()).toBeVisible();
   await expect(nodes).toHaveCount(await cards.count());
-  // the first category starts open with the selected glow
-  await expect(nodes.first()).toHaveClass(/\bon\b/);
-  // collapsing it moves the glow away; opening another moves it there
-  await cards.first().locator('summary').click();
+  // everything starts collapsed: no dot glows
   await expect(nodes.first()).not.toHaveClass(/\bon\b/);
+  // opening a category moves the glow there
   await cards.nth(1).locator('summary').click();
   await expect(cards.nth(1)).toHaveAttribute('open', '');
   await expect(nodes.nth(1)).toHaveClass(/\bon\b/);
@@ -105,18 +99,17 @@ test('guide is state-scoped with a Bavaria selector', async ({ page }) => {
   await expect(selector.first()).toHaveText('Bavaria');
   await expect(selector.first()).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.staterow .chip.soon')).toHaveText('15 more states coming soon');
-  await expect(page.locator('#guideChips .chip')).toHaveCount(9);
 });
 
-test('guide chips and section heads glow on hover', async ({ page }) => {
+test('guide section heads glow on hover', async ({ page }) => {
   await page.goto('/#guide');
-  await page.waitForSelector('#guideChips .chip');
-  const chip = page.locator('#guideChips .chip').first();
-  const before = await chip.evaluate((el) => getComputedStyle(el).boxShadow);
-  await chip.hover();
-  const after = await chip.evaluate((el) => getComputedStyle(el).boxShadow);
-  expect(before).toBe('none');
-  expect(after).toMatch(/rgb/);
+  const head = page.locator('#guideContent details.card > summary').first();
+  await expect(head).toBeVisible();
+  const before = await head.evaluate((el) => getComputedStyle(el).boxShadow);
+  await head.hover();
+  await expect
+    .poll(() => head.evaluate((el) => getComputedStyle(el).boxShadow))
+    .not.toBe(before);
 });
 
 test('malayalam header keeps the full wordmark clear of the tabs', async ({ page }) => {
@@ -128,21 +121,6 @@ test('malayalam header keeps the full wordmark clear of the tabs', async ({ page
     return { evRight: ev.right, chipLeft: chip.left };
   });
   expect(r.evRight).toBeLessThan(r.chipLeft);
-});
-
-test('chip rows page with the arrow buttons', async ({ page }) => {
-  await page.goto('/#guide');
-  const row = page.locator('.pagerow', { has: page.locator('#guideChips') });
-  const nextBtn = row.locator('.pager.right');
-  await expect(nextBtn).toBeVisible();
-  await nextBtn.click();
-  await page.waitForTimeout(700);
-  const sl = await page
-    .locator('#guideChips')
-    .evaluate((el) => (el as HTMLElement).scrollLeft);
-  expect(sl).toBeGreaterThan(0);
-  // the left arrow appears once the row has scrolled
-  await expect(row.locator('.pager.left')).toBeVisible();
 });
 
 test('events page lists upcoming first, then past events with filters', async ({ page }) => {
@@ -196,15 +174,16 @@ test('Bavaria guide renders as a glassy timeline', async ({ page }) => {
   await page.goto('/#guide');
   const items = page.locator('#guideContent .tl-item');
   await expect(items.first()).toBeVisible();
-  // nodes are plain dots; the open section's dot carries the selected glow
+  // nodes are plain dots; everything starts collapsed, so no dot glows yet
   const node = page.locator('#guideContent .tl-node').first();
   await expect(node).toHaveText('');
-  await expect(node).toHaveClass(/\bon\b/);
-  // the dot itself collapses and re-expands the card
-  await node.click();
-  await expect(page.locator('#sec-0')).not.toHaveJSProperty('open', true);
+  await expect(node).not.toHaveClass(/\bon\b/);
+  // the dot itself expands the card (and lights up), then collapses it again
   await node.click();
   await expect(page.locator('#sec-0')).toHaveJSProperty('open', true);
+  await expect(node).toHaveClass(/\bon\b/);
+  await node.click();
+  await expect(page.locator('#sec-0')).not.toHaveJSProperty('open', true);
   // animated spine + frosted glass on the cards
   const spine = await page
     .locator('#guideContent.timeline')
