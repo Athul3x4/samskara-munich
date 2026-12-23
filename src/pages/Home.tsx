@@ -68,6 +68,9 @@ export function Home({ hidden }: { hidden?: boolean }) {
         <Gallery id="homeGal" list={homePics} random className="homegal" />
         <div className="wrap">
           <div className="hero">
+            <div className="hero-bg" aria-hidden="true">
+              <img src="logo-mark.svg" alt="" />
+            </div>
             <div className="accent"></div>
             <h1 id="homeTitle">{t ? t.homeTitle : ''}</h1>
             {status === 'error' && <p className="lead">{LOAD_ERROR_MESSAGE}</p>}
