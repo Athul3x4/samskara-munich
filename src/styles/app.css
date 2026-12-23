@@ -535,7 +535,7 @@ footer::before{content:"";display:block;height:3px;margin-top:-24px;margin-botto
 .nextev .when{display:grid;place-items:center;flex:none;width:54px;height:58px;border-radius:14px;background:var(--brand-soft);color:var(--brand-text);line-height:1}
 .nextev .when b{font-size:1.35rem;font-weight:800}
 .nextev .when small{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
-.nextev .what{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.nextev .what{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;flex:1;text-align:left}
 .nextev .what strong{font-size:1rem;overflow-wrap:anywhere}
 .nextev .what small{color:var(--muted);font-size:.85rem}
 .nextev .arrow{color:var(--muted);flex:none}
