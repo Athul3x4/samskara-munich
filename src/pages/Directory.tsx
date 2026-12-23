@@ -1,16 +1,14 @@
 // Directory — verbatim port of the legacy <section id="directory"> block
 // (index.html lines 523-540) plus renderDirectory() (lines 864-886): search,
-// category chips, show-archived toggle, count, grouped/flat result lists and
+// category timeline (all collapsed), show-archived toggle, count, grouped/flat result lists and
 // the per-row call / map / website actions.
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useApp } from '../state/app';
 import { CAT_EMOJI, TINTS } from '../lib/constants';
 import { addressOf, isArchived, phoneOf } from '../lib/format';
-import { scrollToTarget } from '../lib/scroll';
 import { Icon } from '../components/Icon';
-import { ChipPager } from '../components/ChipPager';
 import type { DirectoryEntry } from '../types';
 import { INSTALLED } from '../lib/installed';
 
@@ -79,19 +77,17 @@ function DirRow({ r }: { r: DirectoryEntry }) {
 
 export function Directory({ hidden }: { hidden?: boolean }) {
   const { t, lang, entries, cats } = useApp();
-  const chipsRef = useRef<HTMLDivElement>(null);
   const [q, setQ] = useState('');
-  const [cat, setCat] = useState('all');
   const [showOld, setShowOld] = useState(false);
-  // Collapsible timeline (user request 2026-12-21): the grouped "All" view
-  // becomes one timeline node per category; the first starts open like the
-  // guide. A null set means "untouched", so the default follows the data.
-  const firstCat = Object.keys(cats)[0] ?? '';
-  const [openCats, setOpenCatsState] = useState<Set<string> | null>(null);
-  const open = openCats ?? new Set([firstCat]);
+  // Collapsible timeline: one card per category. All start collapsed, and
+  // collapse again each time the page is opened (user request 2026-12-23).
+  const [open, setOpenCats] = useState<Set<string>>(() => new Set());
+  useEffect(() => {
+    if (!hidden) setOpenCats(new Set());
+  }, [hidden]);
   const setOpen = (on: boolean, k: string) =>
-    setOpenCatsState((prev) => {
-      const s = new Set(prev ?? [firstCat]);
+    setOpenCats((prev) => {
+      const s = new Set(prev);
       if (on) s.add(k);
       else s.delete(k);
       return s;
@@ -116,29 +112,6 @@ export function Directory({ hidden }: { hidden?: boolean }) {
     : [];
   const useTimeline = timelineCats.length > 0;
 
-  // Chips behave like the guide's section chips: clicking one opens its card
-  // (dot lights up) and scrolls to it; "All" opens every category and goes to
-  // the top of the timeline. No hover auto-pan anywhere.
-  const onChip = (k: string) => {
-    setCat(k);
-    if (k === 'all') {
-      setOpenCatsState(new Set(timelineCats));
-      requestAnimationFrame(() => scrollToTarget('results'));
-      return;
-    }
-    setOpenCatsState((prev) => new Set([...(prev ?? [firstCat]), k]));
-    requestAnimationFrame(() => scrollToTarget('dircat-' + k));
-  };
-
-  const catChips: Array<[string, string]> = t
-    ? [
-        ['all', t.all],
-        ...Object.entries(cats).map(
-          ([k, v]) => [k, CAT_EMOJI[k] + ' ' + v[lang === 'ml' ? 1 : 0]] as [string, string],
-        ),
-      ]
-    : [];
-
   return (
     <section className="page" id="directory" hidden={hidden}>
       <div className="wrap">
@@ -159,22 +132,6 @@ export function Directory({ hidden }: { hidden?: boolean }) {
               onChange={(e) => setQ(e.target.value)}
             />
           </label>
-          <ChipPager rowRef={chipsRef} label={t ? t.categories : 'Categories'}>
-          <div id="catChips" ref={chipsRef} className="chips" role="group" style={{ paddingTop: 12 }}>
-            {catChips.map(([k, label]) => (
-              <button
-                key={k}
-                type="button"
-                className="chip"
-                data-cat={k}
-                aria-pressed={k === cat}
-                onClick={() => onChip(k)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          </ChipPager>
         </div>
         <div className="dir-meta">
           <span id="count" role="status">

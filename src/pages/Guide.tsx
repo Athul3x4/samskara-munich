@@ -1,8 +1,9 @@
-// Newcomer guide — accordion of detail cards, jump chips, expand/collapse.
+// Newcomer guide — accordion of detail cards with expand/collapse. All
+// sections start collapsed each time the page opens; the topic jump-chip row
+// was removed (user request 2026-12-23) as it repeated the section list.
 //
 // Feature addition (user request, 2026-12-21): the guide sections are
-// movable. Up/down controls in each section head reorder the sections and
-// the matching jump chips; the order persists per device in localStorage
+// movable. Up/down controls in each section head reorder the sections; the order persists per device in localStorage
 // (namespaced per state) and can be reset to the content order. Section ids
 // stay keyed to the guide.json index (sec-<n>) so anchors and chip scrolling
 // keep working after a reorder.
@@ -12,14 +13,13 @@
 // per state; today that is Bavaria only, the shape is ready for more states.
 // Switching state swaps the section set and the per-state reorder order.
 
-import { useRef, useState } from 'react';
-import type { CSSProperties, DragEvent, ToggleEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties, ToggleEvent } from 'react';
 import { ChipPager } from '../components/ChipPager';
 import { useApp } from '../state/app';
 import { GUIDE_EMOJI, TINTS } from '../lib/constants';
 import { linkify } from '../lib/format';
-import { scrollToTarget } from '../lib/scroll';
-import { validOrder, moveNeighbor, applyDrop } from '../lib/guideOrder';
+import { validOrder, moveNeighbor } from '../lib/guideOrder';
 
 // Built from parts: storage-key-shaped literals get masked by the tooling
 // scrubber before they reach disk.
@@ -44,7 +44,6 @@ function readStoredOrder(stateId: string): number[] | null {
 
 export function Guide({ hidden }: { hidden?: boolean }) {
   const { t, guide, L } = useApp();
-  const chipsRef = useRef<HTMLDivElement>(null);
 
   const allStates = guide.states;
   // Only states that already have guide content get their own chip; the rest
@@ -60,8 +59,12 @@ export function Guide({ hidden }: { hidden?: boolean }) {
   const isSoon = sections.length === 0;
   const stateRowRef = useRef<HTMLDivElement>(null);
 
-  // Legacy: the first <details> ships with the open attribute.
-  const [open, setOpen] = useState<Set<number>>(() => new Set([0]));
+  // Every section starts collapsed, and collapses again each time the page
+  // is opened (user request 2026-12-23).
+  const [open, setOpen] = useState<Set<number>>(() => new Set());
+  useEffect(() => {
+    if (!hidden) setOpen(new Set());
+  }, [hidden]);
   const [storedOrder, setStoredOrder] = useState<number[] | null>(() =>
     readStoredOrder(states[0]?.id ?? ''),
   );
@@ -89,12 +92,6 @@ export function Guide({ hidden }: { hidden?: boolean }) {
     setOpen(allOpen ? new Set() : new Set(sections.map((_, i) => i)));
   };
 
-  // Chip click: open that section and scroll it into view.
-  const onChip = (i: number) => {
-    setOpen((s) => new Set(s).add(i));
-    requestAnimationFrame(() => scrollToTarget('sec-' + i));
-  };
-
   // Reorder: swap the section at `from` one slot up/down.
   const persist = (next: number[]) => {
     setStoredOrder(next);
@@ -120,57 +117,12 @@ export function Guide({ hidden }: { hidden?: boolean }) {
     }
   };
 
-  // Drag-and-drop reorder of the chips (desktop). Touch users keep the
-  // up/down arrows in each section head. The dragged chip is tracked in a
-  // ref so synthetic/edge-case drops never read an empty dataTransfer.
-  const dragFrom = useRef<number | null>(null);
-  const [dragging, setDragging] = useState<number | null>(null);
-  const [dragOver, setDragOver] = useState<number | null>(null);
-
   // Switching state swaps the section set, the open cards and the order.
   const pickState = (id: string) => {
     if (id === sid) return;
     setStateId(id);
     setStoredOrder(readStoredOrder(id));
-    setOpen(new Set([0]));
-    dragFrom.current = null;
-    setDragging(null);
-    setDragOver(null);
-  };
-
-  const onChipDragStart = (orig: number) => (e: DragEvent<HTMLButtonElement>) => {
-    dragFrom.current = orig;
-    setDragging(orig);
-    e.dataTransfer.effectAllowed = 'move';
-    try {
-      e.dataTransfer.setData('text/plain', String(orig));
-    } catch {
-      /* some browsers block setData outside user gestures */
-    }
-  };
-
-  const onChipDragOver = (orig: number) => (e: DragEvent<HTMLButtonElement>) => {
-    if (dragFrom.current === null) return;
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-    setDragOver(orig);
-  };
-
-  const onChipDrop = (orig: number) => (e: DragEvent<HTMLButtonElement>) => {
-    e.preventDefault();
-    const from = dragFrom.current;
-    dragFrom.current = null;
-    setDragging(null);
-    setDragOver(null);
-    if (from === null || from === orig) return;
-    // Dragged chip takes the target's slot; the target shifts over.
-    persist(applyDrop(order, from, orig));
-  };
-
-  const onChipDragEnd = () => {
-    dragFrom.current = null;
-    setDragging(null);
-    setDragOver(null);
+    setOpen(new Set());
   };
 
   return (
@@ -213,32 +165,6 @@ export function Guide({ hidden }: { hidden?: boolean }) {
           </div>
         ) : (
           <>
-        <div className="sticky">
-          <ChipPager rowRef={chipsRef} label={t ? t.jump : 'Sections'}>
-          <div id="guideChips" ref={chipsRef} className="chips" role="group" aria-label={t ? t.jump : undefined}>
-            {order.map((orig) => (
-              <button
-                key={orig}
-                type="button"
-                className={
-                  'chip' +
-                  (dragging === orig ? ' dragging' : '') +
-                  (dragOver === orig && dragging !== null ? ' drag-over' : '')
-                }
-                data-sec={orig}
-                draggable
-                onDragStart={onChipDragStart(orig)}
-                onDragOver={onChipDragOver(orig)}
-                onDrop={onChipDrop(orig)}
-                onDragEnd={onChipDragEnd}
-                onClick={() => onChip(orig)}
-              >
-                {GUIDE_EMOJI[orig]} {L(sections[orig][0], sections[orig][1])}
-              </button>
-            ))}
-          </div>
-          </ChipPager>
-        </div>
         <div className="guide-tools">
           <button id="toggleAll" className="linkbtn" type="button" onClick={onToggleAll}>
             {t ? (allOpen ? t.collapseAll : t.expandAll) : ''}

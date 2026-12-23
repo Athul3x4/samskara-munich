@@ -23,10 +23,9 @@ installable as a PWA.
 
 ## Features
 
-- **Movable Guide sections**: up/down arrows in each section head (touch) plus
-  drag-and-drop of the jump chips (desktop). The order persists per device in
+- **Movable Guide sections**: up/down arrows in each section head. The order persists per device in
   `localStorage` and can be reset. Section ids stay keyed to the `guide.json`
-  index, so anchors and chip jumps keep working at any order.
+  index, so anchors keep working at any order.
 - **Glassy timeline**: guide sections and directory categories sit on an
   animated spine with glowing dot nodes; the cards are frosted glass with a
   sheen sweep on hover and a staggered entrance (all of it disabled under
@@ -127,7 +126,7 @@ e2e/            Playwright smoke suite
 - The service worker version string lives in `src/pwa/sw.ts`
   (`samskara-bilingual-v2.16.0`); bump it with every release so clients evict
   stale caches.
-- Element ids (`#themeBtn`, `#guideChips`, `#sec-*`, …) are stable hooks used
+- Element ids (`#themeBtn`, `#sec-*`, …) are stable hooks used
   by CSS media queries and the test suite — keep them when refactoring.
 - The reorder helpers are pure functions in `src/lib/guideOrder.ts` with unit
   tests; extend them there rather than inside the Guide page.
