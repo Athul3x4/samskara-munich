@@ -26,6 +26,7 @@ import { Carousel } from '../components/Carousel';
 import { Gallery } from '../components/Gallery';
 import { Icon } from '../components/Icon';
 import type { EventItem } from '../types';
+import { INSTALLED } from '../lib/installed';
 
 export function Extra({ hidden }: { hidden?: boolean }) {
   const { t, route, events, clubMedia, lang } = useApp();
@@ -230,13 +231,26 @@ export function Extra({ hidden }: { hidden?: boolean }) {
       body2 = (
         <>
           {upcomingBlock}
-          {past.length > 0 && (
-            <>
-              <p className="label">{t.pastEvents}</p>
-              {controls}
-              {pastList}
-            </>
-          )}
+          {past.length > 0 &&
+            (INSTALLED ? (
+              <details className="card pastfold">
+                <summary>
+                  <span>{t.pastEvents}</span>
+                  <span className="cnt">{past.length}</span>
+                  <svg className="i chev">
+                    <use href="#i-chev" />
+                  </svg>
+                </summary>
+                {controls}
+                {pastList}
+              </details>
+            ) : (
+              <>
+                <p className="label">{t.pastEvents}</p>
+                {controls}
+                {pastList}
+              </>
+            ))}
         </>
       );
     } else if (month === 'all') {
@@ -305,7 +319,7 @@ export function Extra({ hidden }: { hidden?: boolean }) {
     }
     body = (
       <>
-        <p className="lead" style={{ marginBottom: 8 }}>
+        <p className="lead evintro" style={{ marginBottom: 8 }}>
           {text}
         </p>
         {viewSwitch}

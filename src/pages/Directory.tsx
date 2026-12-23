@@ -12,6 +12,7 @@ import { scrollToTarget } from '../lib/scroll';
 import { Icon } from '../components/Icon';
 import { ChipPager } from '../components/ChipPager';
 import type { DirectoryEntry } from '../types';
+import { INSTALLED } from '../lib/installed';
 
 function DirRow({ r }: { r: DirectoryEntry }) {
   const { t, L, cats } = useApp();
@@ -142,7 +143,7 @@ export function Directory({ hidden }: { hidden?: boolean }) {
     <section className="page" id="directory" hidden={hidden}>
       <div className="wrap">
         <div className="page-head">
-          <h1 id="dirTitle">{t ? t.tabs[2] : ''}</h1>
+          <h1 id="dirTitle">{t ? (INSTALLED ? t.tabsShort[2] : t.tabs[2]) : ''}</h1>
         </div>
         <div className="sticky">
           <label className="search">

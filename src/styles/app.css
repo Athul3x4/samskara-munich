@@ -554,3 +554,50 @@ footer::before{content:"";display:block;height:3px;margin-top:-24px;margin-botto
 .sosrow{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:18px 0 8px;font-size:.85rem;color:var(--muted)}
 .sosrow span{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:.72rem;margin-right:auto}
 .sosrow a{padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--brand-text);font-weight:800;text-decoration:none}
+
+/* ---- Installed app: app look on every page (html.is-app). The website keeps
+   its layout; everything below only applies when launched from the home
+   screen (or previewed with ?app=1). ---- */
+html.is-app{--header:56px;-webkit-tap-highlight-color:transparent}
+html.is-app body{overscroll-behavior-y:none}
+.is-app .top .wrap{gap:10px}
+.is-app .brand img{width:34px;height:34px}
+.is-app .brand-tag{display:none}
+.is-app .wm-s{font-size:1.25rem}
+.is-app .bottom,.is-app .bottom *{-webkit-user-select:none;user-select:none}
+/* no website footer or floating button: the bottom bar and menu cover it */
+.is-app #root>footer{display:none}
+.is-app #root>.page{padding-bottom:calc(var(--bottombar) + env(safe-area-inset-bottom) + 28px)}
+/* bottom bar at every width, five tabs incl. Events and More */
+.is-app .tabs{display:none}
+.is-app .bottom{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.is-app .bottom a,.is-app .bottom .navbtn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:var(--bottombar);text-decoration:none;color:var(--muted);font:inherit;font-size:.72rem;font-weight:600;background:none;border:0;padding:0;cursor:pointer;min-width:0}
+.is-app .bottom a[aria-current="page"]{color:var(--brand-text)}
+.is-app .bottom a[aria-current="page"] .ico{background:var(--brand-soft)}
+.is-app .bottom .ico{width:46px;height:28px;border-radius:999px;display:grid;place-items:center;transition:background .2s}
+.is-app .bottom .ico svg{width:22px;height:22px}
+/* page titles: compact, app-style */
+.is-app h1{font-size:1.5rem;margin-bottom:4px}
+.is-app .page-head{margin:2px 0 14px}
+.is-app .xhead{margin:0 0 14px;gap:12px}
+.is-app .xhead .big{width:44px;height:44px;border-radius:12px;font-size:1.25rem}
+.is-app #guideIntro,.is-app .evintro{display:none}
+/* Guide & Directory: plain stacked cards instead of the timeline spine,
+   so the content gets the full width */
+.is-app .timeline{padding-left:0;gap:12px}
+.is-app .timeline::before,.is-app .tl-node{display:none}
+.is-app .tl-item{padding-left:0}
+.is-app .movebtn{display:none}
+.is-app .resetorder{display:none}
+/* Events: past events folded into one row */
+.pastfold{margin-top:18px;padding:0;overflow:hidden}
+.pastfold>summary{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;list-style:none;font-weight:700}
+.pastfold>summary::-webkit-details-marker{display:none}
+.pastfold>summary .cnt{margin-left:auto;color:var(--muted);font-weight:600;font-size:.9rem}
+.pastfold>summary .chev{width:18px;height:18px;color:var(--muted);transition:transform .2s}
+.pastfold[open]>summary .chev{transform:rotate(180deg)}
+.pastfold[open]{padding:0 12px 12px}
+.pastfold[open]>summary{margin:0 -12px 8px;border-bottom:1px solid var(--line)}
+/* forms and cards: a touch tighter, like native lists */
+.is-app .card{box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.is-app .label{margin-top:20px}

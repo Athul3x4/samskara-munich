@@ -138,8 +138,8 @@ export function JoinFloat() {
       id="joinFloat"
       className="joinfloat"
       ref={ref}
-      // The installed app's Home already has one Join button; don't double it.
-      style={INSTALLED && route.id === 'home' ? { display: 'none' } : undefined}
+      // Installed app: Join lives on Home and in the menu instead.
+      style={INSTALLED ? { display: 'none' } : undefined}
     >
       <Icon name="join" />
       <span>{t ? t.join.cta : ''}</span>
