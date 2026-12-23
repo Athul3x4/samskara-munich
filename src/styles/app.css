@@ -526,3 +526,31 @@ footer::before{content:"";display:block;height:3px;margin-top:-24px;margin-botto
 .pagerow .pager{top:calc(50% - 4px);background:var(--surface);border-color:var(--line);box-shadow:0 2px 8px rgba(0,0,0,.16)}
 .pagerow .pager.left{left:-8px}
 .pagerow .pager.right{right:-8px}
+
+/* ---- Installed app: compact Home (html.is-app, see src/lib/installed.ts) ---- */
+.apphome .hero{padding:18px 18px 16px}
+.apphome .hero h1{font-size:1.35rem;margin-bottom:12px}
+.apphome .label{margin-top:22px}
+.nextev{display:flex;align-items:center;gap:14px;padding:14px 16px;text-decoration:none;color:var(--text)}
+.nextev .when{display:grid;place-items:center;flex:none;width:54px;height:58px;border-radius:14px;background:var(--brand-soft);color:var(--brand-text);line-height:1}
+.nextev .when b{font-size:1.35rem;font-weight:800}
+.nextev .when small{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.nextev .what{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.nextev .what strong{font-size:1rem;overflow-wrap:anywhere}
+.nextev .what small{color:var(--muted);font-size:.85rem}
+.nextev .arrow{color:var(--muted);flex:none}
+.nextev.empty{padding:16px 18px}
+.minitiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.minitiles a{display:flex;align-items:center;gap:12px;padding:14px;text-decoration:none;color:var(--text)}
+.minitiles .badge-ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+.minitiles .badge-ico svg{width:20px;height:20px}
+.minitiles strong{font-size:.98rem;min-width:0;overflow-wrap:anywhere}
+.alertrow{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:14px}
+.alertrow .badge-ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none}
+.alertrow .badge-ico svg{width:18px;height:18px}
+.alertrow .txt{flex:1;min-width:0;font-weight:600;font-size:.95rem}
+.btn.sm{padding:8px 14px;min-height:36px;font-size:.9rem}
+.apphome .status:empty{display:none}
+.sosrow{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:18px 0 8px;font-size:.85rem;color:var(--muted)}
+.sosrow span{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:.72rem;margin-right:auto}
+.sosrow a{padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--brand-text);font-weight:800;text-decoration:none}
